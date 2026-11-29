@@ -18,7 +18,7 @@ window.SITE = {
   // Domaine officiel du site. La valeur qui fait foi est la constante SITE_URL de scripts/build.mjs.
   siteUrl: "https://couvreurproximite34.fr",
 
-  telephone: "06 66 61 50 17",
+  telephone: "06 51 44 23 83",
   email: "couvreurproximite34@gmail.com",
 
   adresse: {

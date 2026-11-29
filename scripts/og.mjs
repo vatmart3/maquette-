@@ -14,7 +14,7 @@ const ICI = path.dirname(new URL(import.meta.url).pathname);
 const RACINE = path.resolve(ICI, "..");
 const SORTIE = path.join(RACINE, "img", "og");
 const CACHE = path.join(ICI, ".og-cache.json");
-const VERSION_GABARIT = "9";
+const VERSION_GABARIT = "10";
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -33,7 +33,7 @@ function lignes(texte, max) {
   return out;
 }
 
-function gabarit({ titre, sousTitre, type, pied = "06 66 61 50 17 · Frontignan, Hérault" }, photo) {
+function gabarit({ titre, sousTitre, type, pied = "06 51 44 23 83 · Frontignan, Hérault" }, photo) {
   const marque = "data:image/png;base64," + fs.readFileSync(path.join(RACINE, "img", "logo-cp34.png")).toString("base64");
   let taille = 66;
   let tl = lignes(titre, 22);

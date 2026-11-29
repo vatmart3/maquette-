@@ -38,7 +38,7 @@ export const META = {
   },
   "/contact": {
     t: t("Contacter un couvreur à Frontignan"),
-    d: "Contactez Couvreur Proximité 34 à Frontignan au 06 66 61 50 17, par e-mail ou en ligne, pour un dépannage ou un rendez-vous. Devis gratuit et rapide.",
+    d: "Contactez Couvreur Proximité 34 à Frontignan au 06 51 44 23 83, par e-mail ou en ligne, pour un dépannage ou un rendez-vous. Devis gratuit et rapide.",
   },
   "/devis-toiture": {
     t: t("Devis toiture gratuit à Frontignan"),
@@ -46,7 +46,7 @@ export const META = {
   },
   "/depannage-toiture": {
     t: t("Dépannage de toiture à Frontignan"),
-    d: "Fuite, tuiles arrachées, dégâts d'orage à Frontignan et Sète : dépannage de toiture rapide, mise hors d'eau. Devis gratuit, appelez le 06 66 61 50 17.",
+    d: "Fuite, tuiles arrachées, dégâts d'orage à Frontignan et Sète : dépannage de toiture rapide, mise hors d'eau. Devis gratuit, appelez le 06 51 44 23 83.",
   },
   "/rendez-vous": {
     t: t("Rendez-vous couvreur à Frontignan"),
@@ -211,7 +211,7 @@ export const META = {
   },
   "/couvreur/gigean": {
     t: tv("Gigean", "34770"),
-    d: "Couvreur à Gigean (34770) : faîtages, rives et closoirs repris face à la tramontane, toits du centre ancien réparés. Devis gratuit au 06 66 61 50 17.",
+    d: "Couvreur à Gigean (34770) : faîtages, rives et closoirs repris face à la tramontane, toits du centre ancien réparés. Devis gratuit au 06 51 44 23 83.",
   },
   "/couvreur/grabels": {
     t: tv("Grabels", "34790"),
@@ -219,7 +219,7 @@ export const META = {
   },
   "/couvreur/juvignac": {
     t: tv("Juvignac", "34990"),
-    d: "Couvreur à Juvignac (34990) : tuiles, faîtages, gouttières et toits terrasses réparés, de Fontcaude au vieux village. Devis gratuit au 06 66 61 50 17.",
+    d: "Couvreur à Juvignac (34990) : tuiles, faîtages, gouttières et toits terrasses réparés, de Fontcaude au vieux village. Devis gratuit au 06 51 44 23 83.",
   },
   "/couvreur/lattes": {
     t: tv("Lattes", "34970"),

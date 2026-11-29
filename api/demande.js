@@ -16,7 +16,7 @@
 const { creerPDF } = require("./_pdf.js");
 
 const DESTINATAIRE = "couvreurproximite34@gmail.com";
-const TELEPHONE_ENTREPRISE = "06 66 61 50 17";
+const TELEPHONE_ENTREPRISE = "06 51 44 23 83";
 
 const TYPES = {
   depannage: { titre: "Demande de dépannage", code: "DEP", urgent: true },
