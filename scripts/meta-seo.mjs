@@ -5,6 +5,7 @@
  *  - description de 140 à 155 caractères, avec service, ville, bénéfice, « devis gratuit » et appel à l'action ;
  *  - aucun titre ni aucune description en double.
  * Clé : chemin de la page. Les pages en noindex n'ont pas besoin d'entrée.
+ * {TEL} est remplacé au build par le numéro de config.js (source unique).
  */
 
 const MARQUE = " | Couvreur Proximité 34";
@@ -38,7 +39,7 @@ export const META = {
   },
   "/contact": {
     t: t("Contacter un couvreur à Frontignan"),
-    d: "Contactez Couvreur Proximité 34 à Frontignan au 06 51 44 23 83, par e-mail ou en ligne, pour un dépannage ou un rendez-vous. Devis gratuit et rapide.",
+    d: "Contactez Couvreur Proximité 34 à Frontignan au {TEL}, par e-mail ou en ligne, pour un dépannage ou un rendez-vous. Devis gratuit et rapide.",
   },
   "/devis-toiture": {
     t: t("Devis toiture gratuit à Frontignan"),
@@ -46,7 +47,7 @@ export const META = {
   },
   "/depannage-toiture": {
     t: t("Dépannage de toiture à Frontignan"),
-    d: "Fuite, tuiles arrachées, dégâts d'orage à Frontignan et Sète : dépannage de toiture rapide, mise hors d'eau. Devis gratuit, appelez le 06 51 44 23 83.",
+    d: "Fuite, tuiles arrachées, dégâts d'orage à Frontignan et Sète : dépannage de toiture rapide, mise hors d'eau. Devis gratuit, appelez le {TEL}.",
   },
   "/rendez-vous": {
     t: t("Rendez-vous couvreur à Frontignan"),
@@ -211,7 +212,7 @@ export const META = {
   },
   "/couvreur/gigean": {
     t: tv("Gigean", "34770"),
-    d: "Couvreur à Gigean (34770) : faîtages, rives et closoirs repris face à la tramontane, toits du centre ancien réparés. Devis gratuit au 06 51 44 23 83.",
+    d: "Couvreur à Gigean (34770) : faîtages, rives et closoirs repris face à la tramontane, toits du centre ancien réparés. Devis gratuit au {TEL}.",
   },
   "/couvreur/grabels": {
     t: tv("Grabels", "34790"),
@@ -219,7 +220,7 @@ export const META = {
   },
   "/couvreur/juvignac": {
     t: tv("Juvignac", "34990"),
-    d: "Couvreur à Juvignac (34990) : tuiles, faîtages, gouttières et toits terrasses réparés, de Fontcaude au vieux village. Devis gratuit au 06 51 44 23 83.",
+    d: "Couvreur à Juvignac (34990) : tuiles, faîtages, gouttières et toits terrasses réparés, de Fontcaude au vieux village. Devis gratuit au {TEL}.",
   },
   "/couvreur/lattes": {
     t: tv("Lattes", "34970"),

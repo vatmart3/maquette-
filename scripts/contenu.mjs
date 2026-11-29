@@ -1304,7 +1304,7 @@ export const VILLES = [
 export const FAQ_ACCUEIL = [
   {
     q: "Intervenez-vous en urgence après une fuite ou un coup de vent ?",
-    r: "Oui, 24 h/24 et 7 j/7 pour les urgences. Appelez-nous ou remplissez la demande de dépannage en ligne. On met la toiture hors d'eau, puis on programme la réparation définitive.",
+    r: "Oui, nous intervenons rapidement en cas d'urgence. Appelez-nous ou remplissez la demande de dépannage en ligne. On met la toiture hors d'eau, puis on programme la réparation définitive.",
     lien: { href: "/depannage-toiture", texte: "Faire une demande de dépannage" },
   },
   {

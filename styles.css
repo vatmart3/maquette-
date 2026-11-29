@@ -1209,3 +1209,31 @@ main { position: relative; z-index: 1; }
 @media (min-width: 1100px) { .sociaux--entete { display: flex; } }
 .sociaux--pied { margin-top: 16px; color: var(--casse); }
 
+/* ---------- À propos : le gérant ---------- */
+.gerant--photo { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.gerant__photo { margin: 0; }
+.gerant__photo img { width: 100%; height: auto; border-radius: var(--r-l); box-shadow: var(--ombre); }
+@media (max-width: 639px) { .gerant--photo { grid-template-columns: minmax(0, 1fr); } .gerant__photo { max-width: 220px; } }
+.article__corps .methode, .section .methode { margin-top: 28px; }
+@media (max-width: 1023px) { .methode { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .methode { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+/* ---------- Fiche Google (affichée quand le lien est renseigné) ---------- */
+.logo-google { flex: none; width: 1.1em; height: 1.1em; }
+.carte-google h2 { display: flex; align-items: center; gap: 10px; }
+.carte-google p { margin: 0 0 10px; }
+.pied__google { margin: 14px 0 0; }
+.pied__google a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid rgb(255 255 255 / 0.22); border-radius: 999px; background: rgb(255 255 255 / 0.06); font-size: 0.92rem; }
+.pied__google a:hover { border-color: #fff; }
+
+/* ---------- Avis : pastille aux initiales, apparition douce ---------- */
+.avis__auteur { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.avis__auteur .avis__avatar { color: #fff; }
+.avis__avatar { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ardoise); color: #fff; font-family: var(--titres); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.02em; }
+.avis__carte:nth-child(3n + 2) .avis__avatar { background: var(--orange-action); }
+.avis__carte:nth-child(3n + 3) .avis__avatar { background: var(--anthracite); }
+.avis__qui { flex: 1; min-width: 0; }
+.avis__carte { transition: transform 0.25s ease; }
+.avis__carte:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .avis__carte { transition: none; } .avis__carte:hover { transform: none; } }
+

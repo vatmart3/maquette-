@@ -79,6 +79,29 @@ for (const f of pages) {
   if (!/<meta name="viewport"/.test(html)) err(rel, "meta viewport absente");
   if ((html.match(/<h1[\s>]/g) || []).length !== 1) err(rel, "il faut exactement un H1");
 
+  // Données structurées : JSON valide, pas d'@id défini deux fois, références @id résolues,
+  // jamais de note moyenne ni d'avis balisés sur l'entreprise (avis recueillis par elle-même).
+  const definis = new Map();
+  const references = [];
+  const parcourir = (o, racine) => {
+    if (Array.isArray(o)) return o.forEach((x) => parcourir(x, false));
+    if (!o || typeof o !== "object") return;
+    const cles = Object.keys(o);
+    if (o["@id"] && cles.length === 1) references.push(o["@id"]);
+    else if (o["@id"]) definis.set(o["@id"], (definis.get(o["@id"]) || 0) + 1);
+    if (o.aggregateRating || (o["@type"] === "RoofingContractor" && o.review)) err(rel, "aggregateRating ou review sur l'entreprise");
+    for (const k of cles) if (k !== "@id") parcourir(o[k], false);
+  };
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      parcourir(JSON.parse(m[1]), true);
+    } catch {
+      err(rel, "JSON-LD illisible");
+    }
+  }
+  for (const [id, n] of definis) if (n > 1) err(rel, `@id défini ${n} fois : ${id}`);
+  for (const id of references) if (!definis.has(id)) err(rel, `@id référencé mais absent de la page : ${id}`);
+
   const canon = html.match(/<link rel="canonical" href="([^"]+)"/);
   if (!canon) err(rel, "canonical absente");
   else if (rel !== "404.html" && canon[1] !== SITE_URL + page) err(rel, `canonical ${canon[1]} au lieu de ${SITE_URL + page}`);

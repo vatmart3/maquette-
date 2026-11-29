@@ -6,7 +6,7 @@
  * Variables d'environnement à définir dans Vercel (Settings → Environment Variables) :
  *   RESEND_API_KEY   clé API Resend (obligatoire)
  *   EMAIL_TO   adresse(s) qui reçoivent les demandes, séparées par des virgules
- *                    (facultatif : par défaut couvreurproximite34@gmail.com)
+ *                    (facultatif : par défaut l'e-mail de config.js)
  *   EMAIL_FROM expéditeur sur un domaine vérifié chez Resend,
  *                    ex. "Site Couvreur Proximité 34 <site@mondomaine.fr>" (par défaut : onboarding@resend.dev,
  *                    qui n'envoie qu'à l'adresse du compte Resend)
@@ -15,8 +15,10 @@
 
 const { creerPDF } = require("./_pdf.js");
 
-const DESTINATAIRE = "couvreurproximite34@gmail.com";
-const TELEPHONE_ENTREPRISE = "06 51 44 23 83";
+// Identité de l'entreprise : générée par scripts/build.mjs depuis config.js (source unique).
+const ENTREPRISE = require("./_entreprise.json");
+const DESTINATAIRE = ENTREPRISE.email;
+const TELEPHONE_ENTREPRISE = ENTREPRISE.telephone;
 
 const TYPES = {
   depannage: { titre: "Demande de dépannage", code: "DEP", urgent: true },

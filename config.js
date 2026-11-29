@@ -25,19 +25,29 @@ window.SITE = {
     rue: "", // À CONFIRMER : numéro et rue (laisser vide pour ne pas l'afficher)
     codePostal: "34110",
     ville: "Frontignan",
-    region: "Occitanie",
+    region: "Hérault",
     pays: "FR",
     // Coordonnées GPS de l'entreprise (par défaut : centre de Frontignan).
     latitude: 43.4483,
     longitude: 3.7546,
   },
 
+  // Horaires réels. « urgences » : pas de 24 h/24 tant que l'entreprise ne décroche pas la nuit.
   horaires: {
-    texte: "Du lundi au samedi, de 8 h à 19 h",
-    urgences: "Urgences 24 h/24 et 7 j/7",
-    jours: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    ouverture: "08:00",
-    fermeture: "19:00",
+    texte: "Du lundi au vendredi de 8 h à 18 h, le samedi de 8 h à 12 h",
+    urgences: "Intervention rapide en cas d'urgence",
+    plages: [
+      { jours: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], ouverture: "08:00", fermeture: "18:00" },
+      { jours: ["Saturday"], ouverture: "08:00", fermeture: "12:00" },
+    ],
+  },
+
+  // Le gérant. Bio et photo restent vides tant qu'il ne les a pas fournies (rien n'est inventé) :
+  // les blocs correspondants de la page À propos n'apparaissent qu'une fois remplis.
+  gerant: {
+    prenom: "Steven",
+    bio: "", // texte écrit par lui
+    photo: "", // chemin d'une vraie photo, ex. "/img/steven.webp"
   },
 
   // Arguments affichés près des boutons.

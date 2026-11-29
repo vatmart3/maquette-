@@ -28,9 +28,10 @@ if (process.env.CP34_PRODUCTION === "1") S.production = true; // test du mode pr
 // Domaine officiel unique du site : toutes les adresses absolues (canonical, og:url, sitemap,
 // robots.txt, données structurées) sont construites à partir de cette constante.
 const SITE_URL = "https://couvreurproximite34.fr";
-// Adresse e-mail publique (pied de page, contact, mentions légales, données structurées).
-// TODO : passer à contact@couvreurproximite34.fr dès que la boîte existe chez l'hébergeur du domaine.
-const CONTACT_EMAIL = "couvreurproximite34@gmail.com";
+// Adresse e-mail publique (pied de page, contact, mentions légales, données structurées, réception
+// des formulaires) : celle de config.js. TODO : passer à contact@couvreurproximite34.fr dans config.js
+// dès que cette boîte existe et reçoit les e-mails.
+const CONTACT_EMAIL = S.email;
 S.siteUrl = SITE_URL;
 S.email = CONTACT_EMAIL;
 const BASE = SITE_URL;
@@ -42,6 +43,8 @@ const SOCIAL_LINKS = {
   instagram: S.liens?.instagram || "TODO",
 };
 const SOCIAUX_ACTIFS = Object.entries(SOCIAL_LINKS).filter(([, u]) => /^https:\/\//.test(u));
+// Icônes : Facebook et Instagram (la fiche Google a son propre bouton « Voir notre fiche Google »).
+const ICONES_ACTIVES = SOCIAUX_ACTIFS.filter(([k]) => k !== "google");
 const ICONES_SOCIAUX = {
   google: { nom: "Google", d: "M21.35 11.1H12v2.9h5.35c-.5 2.4-2.6 3.9-5.35 3.9a5.9 5.9 0 1 1 0-11.8c1.5 0 2.8.5 3.8 1.4l2.1-2.1A8.9 8.9 0 1 0 12 20.9c4.6 0 8.6-3.3 8.6-8.9 0-.3 0-.6-.05-.9Z" },
   facebook: { nom: "Facebook", d: "M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v1.8H7.7v3.1h2.7v8h3.6v-8h2.6l.4-3.1h-3Z" },
@@ -49,8 +52,8 @@ const ICONES_SOCIAUX = {
 };
 // Icônes des réseaux sociaux (seulement celles dont l'adresse est renseignée).
 const liensSociaux = (cls) =>
-  SOCIAUX_ACTIFS.length
-    ? `<ul class="sociaux ${cls}">${SOCIAUX_ACTIFS.map(([k, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(S.nom)} sur ${ICONES_SOCIAUX[k].nom} (nouvel onglet)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="${ICONES_SOCIAUX[k].d}"/></svg></a></li>`).join("")}</ul>`
+  ICONES_ACTIVES.length
+    ? `<ul class="sociaux ${cls}">${ICONES_ACTIVES.map(([k, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(S.nom)} sur ${ICONES_SOCIAUX[k].nom} (nouvel onglet)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="${ICONES_SOCIAUX[k].d}"/></svg></a></li>`).join("")}</ul>`
     : "";
 const AUJOURDHUI = new Date().toISOString().slice(0, 10);
 // sharp (npm install --prefix scripts) sert aux images de partage ; sans lui, og.jpg commun.
@@ -140,6 +143,13 @@ const TEL_NATIONAL = TEL_CHIFFRES.replace(/(\d{2})(?=\d)/g, "$1 ");
 const tel = "+33" + TEL_CHIFFRES.slice(1);
 const TEL_INTERNATIONAL = `+33 ${TEL_CHIFFRES[1]} ${TEL_CHIFFRES.slice(2).match(/\d{2}/g).join(" ")}`;
 S.telephone = TEL_NATIONAL;
+// Le numéro cité dans certaines descriptions (scripts/meta-seo.mjs) vient lui aussi de config.js.
+for (const m of Object.values(META)) m.d = m.d.replaceAll("{TEL}", TEL_NATIONAL);
+// Identité lue par la fonction d'envoi des formulaires (api/demande.js) : jamais recopiée à la main.
+fs.writeFileSync(
+  path.join(RACINE, "api", "_entreprise.json"),
+  JSON.stringify({ nom: S.nom, telephone: TEL_NATIONAL, email: CONTACT_EMAIL, ville: S.adresse.ville }, null, 2) + "\n"
+);
 const TEL = `tel:${tel}`;
 const urlPage = (p) => BASE + (p === "/" ? "/" : p);
 // Premier titre de la liste qui tient dans les 60 caractères recommandés.
@@ -268,7 +278,7 @@ function imageOG(p) {
   const titre = p.og?.titre || p.title.replace(/\s*\|\s*Couvreur Proximité 34$/, "");
   if (!t || !OG_DISPO || p.noindex) return { url: `${BASE}/og.jpg`, alt: "Couvreur Proximité 34, couvreur à Frontignan, réparation, réfection et dépannage de toiture" };
   const nom = ogNom(p.path);
-  OG_A_GENERER.push({ nom, titre, type: p.og?.type || t[1], sousTitre: "Couvreur zingueur à Frontignan, dans tout l'Hérault", pied: `${S.telephone} · urgences 24 h/24` });
+  OG_A_GENERER.push({ nom, titre, type: p.og?.type || t[1], sousTitre: "Couvreur zingueur à Frontignan, dans tout l'Hérault", pied: `${S.telephone} · ${S.adresse.ville}, Hérault` });
   return { url: `${BASE}/img/og/${nom}.jpg`, alt: `${titre}, Couvreur Proximité 34 couvreur zingueur à Frontignan` };
 }
 
@@ -359,7 +369,7 @@ ${entete(p.id)}
 function bandeauUrgence() {
   return `  <div class="urgence">
     <div class="conteneur urgence__ligne">
-      <p>${ico("alerte")}<span><strong>Urgence <span class="urgence__toiture">toiture </span>24&nbsp;h/24</strong><span class="urgence__long">Fuite, tuiles arrachées, dégâts après intempéries</span></span></p>
+      <p>${ico("alerte")}<span><strong>Urgence <span class="urgence__toiture">toiture </span>: intervention rapide</strong><span class="urgence__long">Fuite, tuiles arrachées, dégâts après intempéries</span></span></p>
       <p class="urgence__actions">
         <a href="/depannage-toiture" data-track="depannage">Dépannage en ligne</a>
       </p>
@@ -451,6 +461,7 @@ function pied() {
         ${logo(true)}
         <p>${esc(S.activite)} à ${esc(a.ville)}, intervention dans tout l'Hérault. ${esc(S.slogan)} pour les particuliers, les syndics et les professionnels.</p>
         ${liensSociaux("sociaux--pied")}
+        ${fiable("liens.googleBusiness") ? `<p class="pied__google"><a href="${esc(S.liens.googleBusiness)}" target="_blank" rel="noopener">${G_LOGO}Voir notre fiche Google</a></p>` : ""}
       </div>
       <div>
         <h2>Nous joindre</h2>
@@ -535,7 +546,7 @@ function ldEntreprise() {
     geo: fiable("adresse.latitude") && fiable("adresse.longitude") ? { "@type": "GeoCoordinates", latitude: a.latitude, longitude: a.longitude } : undefined,
     areaServed: zoneDesservie(),
     openingHoursSpecification: fiable("horaires.texte")
-      ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: S.horaires.jours, opens: S.horaires.ouverture, closes: S.horaires.fermeture }]
+      ? S.horaires.plages.map((x) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: x.jours, opens: x.ouverture, closes: x.fermeture }))
       : undefined,
     slogan: S.slogan,
     foundingDate: fiable("fondation"),
@@ -555,6 +566,14 @@ function ldEntreprise() {
   };
   const sameAs = [...SOCIAUX_ACTIFS.map(([, u]) => u), fiable("liens.pagesJaunes")].filter(Boolean);
   if (sameAs.length) o.sameAs = sameAs;
+  // Fiche Google : lien vers la carte (hasMap), seulement une fois renseignée.
+  if (fiable("liens.googleBusiness")) o.hasMap = S.liens.googleBusiness;
+  // Le gérant (nom public, déjà présent dans les mentions légales).
+  const g = S.gerant || {};
+  if (g.prenom) {
+    const nomComplet = String(S.legal?.directeurPublication || "").startsWith(g.prenom) ? S.legal.directeurPublication : g.prenom;
+    o.founder = { "@type": "Person", name: nomComplet, jobTitle: "Couvreur zingueur", ...(g.photo ? { image: BASE + g.photo } : {}) };
+  }
   // Pas de note moyenne (AggregateRating) ni d'avis balisés : les avis affichés sont recueillis
   // par l'entreprise elle-même, ce que Google n'accepte pas pour les résultats enrichis.
   if (false) {
@@ -866,7 +885,7 @@ function faqHtml(liste, titre = "Vos questions") {
 }
 
 const RESUMES = {
-  depannage: "Fuite, tuiles envolées, dégâts d'orage. Intervention 24 h/24, mise hors d'eau puis réparation.",
+  depannage: "Fuite, tuiles envolées, dégâts d'orage. Intervention rapide, mise hors d'eau puis réparation.",
   "refection-toiture": "Couverture refaite en tuiles canal, romanes ou mécaniques, en totalité ou par pan.",
   "recherche-de-fuite": "On trouve d'où vient l'eau avant de réparer, pour ne pas payer deux fois.",
   "demoussage-toiture": "Brossage, traitement anti-mousse et hydrofuge, sans haute pression agressive.",
@@ -966,6 +985,39 @@ function avantApresHtml() {
     </section>`;
 }
 
+// Présentation du gérant : uniquement ce qui est fourni (prénom, nom public des mentions légales,
+// puis bio et photo s'il les a données). Rien n'est inventé.
+function gerantHtml() {
+  const g = S.gerant || {};
+  const nom = String(S.legal?.directeurPublication || "").startsWith(g.prenom || "\u0000") ? S.legal.directeurPublication : g.prenom;
+  const intro = nom
+    ? `<p>Couvreur Proximité 34 est l'entreprise de ${esc(nom)}, entrepreneur individuel, couvreur zingueur installé à ${esc(S.adresse.ville)}, dans l'Hérault.</p>`
+    : "";
+  const bio = g.bio ? String(g.bio).split(/\n{2,}/).map((x) => `<p>${fr(x)}</p>`).join("") : "";
+  const photo = g.photo ? `<figure class="gerant__photo"><img src="${esc(g.photo)}" alt="${esc(nom || g.prenom)}, ${esc(S.nom)}" width="480" height="600" loading="lazy" decoding="async"></figure>` : "";
+  return `<div class="gerant${photo ? " gerant--photo" : ""}">${photo}<div>${intro}${bio}</div></div>`;
+}
+
+// Carte « Retrouvez-nous sur Google » : affichée seulement quand le lien de la fiche est renseigné.
+function carteGoogle() {
+  if (!fiable("liens.googleBusiness")) return "";
+  const avis = fiable("liens.avisGoogle");
+  return `<div class="cote-carte carte-google">
+              <h2>${G_LOGO}Retrouvez-nous sur Google</h2>
+              <p>Itinéraire, horaires et photos sur notre fiche Google.</p>
+              <p><a class="lien-fleche" href="${esc(S.liens.googleBusiness)}" target="_blank" rel="noopener">Voir notre fiche Google ${ico("fleche")}</a></p>
+              ${avis ? `<p><a class="lien-fleche" href="${esc(avis)}" target="_blank" rel="noopener">Laisser un avis sur Google ${ico("fleche")}</a></p>` : ""}
+            </div>`;
+}
+
+const initiales = (nom) =>
+  String(nom || "")
+    .split(/[\s.-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((m) => m[0].toUpperCase())
+    .join("");
+
 function famillesServices() {
   const lien = (k) => {
     if (k === "depannage") return { path: "/depannage-toiture", nom: "Dépannage de toiture", resume: RESUMES.depannage };
@@ -1006,7 +1058,7 @@ function avisHtml() {
               (a) => `<li class="avis__carte">
             <p class="avis__note" role="img" aria-label="${a.note} sur 5"><span aria-hidden="true">${"★".repeat(a.note)}<span class="avis__vide">${"★".repeat(5 - a.note)}</span></span></p>
             <blockquote><p>« ${esc(a.texte)} »</p></blockquote>
-            <p class="avis__auteur">${esc(a.auteur)}${a.ville ? `, <span>${esc(a.ville)}</span>` : ""}${a.date || a.source === "Google" ? `<span class="avis__source">${a.date ? `<time datetime="${a.date}">${esc(a.date.split("-").reverse().join("/"))}</time>${a.source === "Google" ? ", " : ""}` : ""}${a.source === "Google" ? "avis Google" : ""}</span>` : ""}</p>
+            <p class="avis__auteur"><span class="avis__avatar" aria-hidden="true">${esc(initiales(a.auteur))}</span><span class="avis__qui">${esc(a.auteur)}${a.ville ? `, <span>${esc(a.ville)}</span>` : ""}</span>${a.date || a.source === "Google" ? `<span class="avis__source">${a.date ? `<time datetime="${a.date}">${esc(a.date.split("-").reverse().join("/"))}</time>${a.source === "Google" ? ", " : ""}` : ""}${a.source === "Google" ? "avis Google" : ""}</span>` : ""}</p>
           </li>`
             )
             .join("\n          ")}
@@ -1511,25 +1563,21 @@ ${bandeauCta()}` +
     description: `Fuite de toiture, tuiles arrachées, dégâts après orage à Frontignan, Sète et alentours. Faites votre demande de dépannage en ligne ou appelez le ${S.telephone}.`,
     jsonld: [
       ldEntreprise(),
-      {
-        ...ldService("Dépannage de toiture", "/depannage-toiture"),
-        // urgences : 24 h/24, 7 j/7
-        hoursAvailable: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" },
-      },
+      ldService("Dépannage de toiture", "/depannage-toiture"),
       ar.ld,
       ldFaq(FAQ_DEPANNAGE),
     ],
   };
   const html =
     head(p) +
-    enTetePage({ h1: "Demande de dépannage toiture en ligne", chapo: "Fuite, tuile cassée ou gouttière arrachée ? Nous intervenons 24 h/24 et 7 j/7 pour les urgences. Remplissez la demande ou appelez-nous, nous vous rappelons au plus vite.", ariane: ar.html, ancre: "#formulaire" }) +
+    enTetePage({ h1: "Demande de dépannage toiture en ligne", chapo: "Fuite, tuile cassée ou gouttière arrachée ? Nous intervenons rapidement en cas d'urgence pour mettre la toiture hors d'eau. Remplissez la demande ou appelez-nous, nous vous rappelons au plus vite.", ariane: ar.html, ancre: "#formulaire" }) +
     `
     <section class="section section--claire" id="formulaire" aria-label="Formulaire de dépannage">
       <div class="conteneur formulaire-page">
         ${formDepannage()}
         <aside class="formulaire-page__cote">
           <div class="cote-carte cote-carte--sombre">
-            <h2>Urgence immédiate, 24 h/24</h2>
+            <h2>Urgence immédiate</h2>
             <a class="cote-tel mono" href="${TEL}" data-track="call">${esc(S.telephone)}</a>
             <p>${esc(HORAIRES)}</p>
           </div>
@@ -1661,6 +1709,7 @@ ${bandeauCta()}` +
               <address>${[confirme(a.rue), `${a.codePostal} ${a.ville}`].filter(Boolean).join("<br>")}<br><a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a></address>
               <p>${esc(HORAIRES)}</p>
             </div>
+            ${carteGoogle()}
           </aside>
         </div>
       </div>
@@ -1682,11 +1731,13 @@ ${bandeauCta()}` +
   };
   const html =
     head(p) +
-    enTetePage({ h1: "Un couvreur d'ici, pour les toitures d'ici", chapo: "Couvreur Proximité 34 est une entreprise de couverture et de zinguerie installée à Frontignan. Notre métier, garder votre maison au sec durablement.", ariane: ar.html }) +
+    enTetePage({ h1: "Un couvreur d'ici, pour les toitures d'ici", chapo: `Couvreur Proximité 34 est une entreprise de couverture et de zinguerie installée à ${S.adresse.ville}. Notre métier, garder votre maison au sec durablement.`, ariane: ar.html }) +
     `
     <section class="section section--claire">
       <div class="conteneur article">
         <div class="article__corps">
+          <h2>Qui est derrière Couvreur Proximité 34</h2>
+          ${gerantHtml()}
           <h2>Notre façon de travailler</h2>
           <p>Une toiture se répare dans les règles de l'art. On trouve la cause avant de traiter le symptôme, on explique ce qu'on fait et on annonce le prix avant de commencer.</p>
           <p>Entre la tramontane, le vent marin et les orages d'automne, les toitures du littoral héraultais travaillent dur. On choisit les matériaux, les fixations et la ventilation de la couverture en fonction de l'exposition de chaque maison.</p>
@@ -1694,16 +1745,42 @@ ${bandeauCta()}` +
           <ul class="engagements">
             <li>${ico("tel")}<div><h3>On répond et on rappelle</h3><p>Chaque demande reçoit une réponse, et un rappel dans la journée.</p></div></li>
             <li>${ico("devis")}<div><h3>Un prix avant de commencer</h3><p>Un devis écrit, détaillé et gratuit. Pas de mauvaise surprise.</p></div></li>
-            <li>${ico("alerte")}<div><h3>Disponibles pour les urgences</h3><p>Fuite ou tuiles arrachées après un coup de vent, on intervient 24 h/24 et 7 j/7.</p></div></li>
+            <li>${ico("alerte")}<div><h3>Réactifs en cas d'urgence</h3><p>Fuite ou tuiles arrachées après un coup de vent, on intervient rapidement pour mettre la toiture hors d'eau.</p></div></li>
             <li>${ico("toit")}<div><h3>Un chantier propre</h3><p>Gravats évacués, gouttières nettoyées, toiture contrôlée avec vous.</p></div></li>
           </ul>
         </div>
         <aside class="article__cote">
           <div class="cote-carte cote-carte--sombre">
             <h2>Parlons de votre toiture</h2>
+            <p>${esc(S.telephone)} · ${esc(HORAIRES)}</p>
             <a class="bouton bouton--orange" href="/rendez-vous" data-track="rdv">${ico("agenda")}Prendre rendez-vous</a>
           </div>
+          ${carteGoogle()}
         </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="titre-methode">
+      <div class="conteneur">
+        <p class="petit-titre">Votre chantier, étape par étape</p>
+        <h2 id="titre-methode">Comment se passe une intervention</h2>
+        <ol class="methode">
+          <li><span class="methode__num mono">01</span><h3>Vous nous contactez</h3><p>Par téléphone ou en ligne. On vous rappelle dans la journée pour comprendre le problème.</p></li>
+          <li><span class="methode__num mono">02</span><h3>Diagnostic sur place</h3><p>On monte voir la toiture, on cherche la cause et on prend des photos de ce qui doit être fait.</p></li>
+          <li><span class="methode__num mono">03</span><h3>Devis écrit et détaillé</h3><p>Un prix poste par poste, gratuit et sans engagement. Vous décidez à tête reposée.</p></li>
+          <li><span class="methode__num mono">04</span><h3>Chantier puis contrôle</h3><p>Travaux réalisés, chantier nettoyé, gouttières vidées, et un dernier contrôle de la toiture avec vous.</p></li>
+        </ol>
+      </div>
+    </section>
+${garantiesHtml()}
+    <section class="section section--claire" aria-labelledby="titre-zone-apropos">
+      <div class="conteneur zone">
+        <div>
+          <h2 id="titre-zone-apropos">Où nous intervenons</h2>
+          <p class="texte">Installés à ${esc(S.adresse.ville)}, nous intervenons chaque jour autour de l'étang de Thau, et sur rendez-vous dans tout l'Hérault.</p>
+          <a class="lien-fleche" href="/zone-intervention">Voir la zone d'intervention ${ico("fleche")}</a>
+        </div>
+        ${listeVilles()}
       </div>
     </section>
 ${bandeauCta()}` +
@@ -1953,8 +2030,8 @@ const ldArticle = (a) =>
     inLanguage: "fr-FR",
     mainEntityOfPage: urlPage(a.path),
     image: `${BASE}/img/og/${ogNom(a.path)}.jpg`,
-    author: { "@id": ENTREPRISE_ID, "@type": "Organization", name: S.nom, url: BASE + "/" },
-    publisher: { "@id": ENTREPRISE_ID, "@type": "Organization", name: S.nom, logo: { "@type": "ImageObject", url: BASE + "/img/logo.png" } },
+    author: { "@id": ENTREPRISE_ID },
+    publisher: { "@id": ENTREPRISE_ID },
     about: (a.services || []).map((k) => SERVICES_PAGES.find((x) => x.slug === k)).filter(Boolean).map((x) => ({ "@type": "Service", name: x.nom, url: urlPage(x.path) })),
   });
 

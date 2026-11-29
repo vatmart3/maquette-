@@ -33,7 +33,7 @@ function lignes(texte, max) {
   return out;
 }
 
-function gabarit({ titre, sousTitre, type, pied = "06 51 44 23 83 · Frontignan, Hérault" }, photo) {
+function gabarit({ titre, sousTitre, type, pied = "" }, photo) {
   const marque = "data:image/png;base64," + fs.readFileSync(path.join(RACINE, "img", "logo-cp34.png")).toString("base64");
   let taille = 66;
   let tl = lignes(titre, 22);
