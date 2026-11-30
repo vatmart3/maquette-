@@ -3,6 +3,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/avis/laisser",
+      "destination": "https://g.page/r/CYZuiTTfCuZAEBM/review",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {

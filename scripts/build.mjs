@@ -461,7 +461,7 @@ function pied() {
         ${logo(true)}
         <p>${esc(S.activite)} à ${esc(a.ville)}, intervention dans tout l'Hérault. ${esc(S.slogan)} pour les particuliers, les syndics et les professionnels.</p>
         ${liensSociaux("sociaux--pied")}
-        ${fiable("liens.googleBusiness") ? `<p class="pied__google"><a href="${esc(S.liens.googleBusiness)}" target="_blank" rel="noopener">${G_LOGO}Voir notre fiche Google</a></p>` : ""}
+        ${fiable("liens.googleBusiness") ? `<p class="pied__google"><a href="${esc(S.liens.googleBusiness)}" target="_blank" rel="noopener">${G_LOGO}Voir notre fiche Google</a></p>` : fiable("liens.avisGoogle") ? `<p class="pied__google"><a href="${esc(S.liens.avisGoogle)}" target="_blank" rel="noopener">${G_LOGO}Laisser un avis sur Google</a></p>` : ""}
       </div>
       <div>
         <h2>Nous joindre</h2>
@@ -1000,12 +1000,13 @@ function gerantHtml() {
 
 // Carte « Retrouvez-nous sur Google » : affichée seulement quand le lien de la fiche est renseigné.
 function carteGoogle() {
-  if (!fiable("liens.googleBusiness")) return "";
+  const fiche = fiable("liens.googleBusiness");
   const avis = fiable("liens.avisGoogle");
+  if (!fiche && !avis) return "";
   return `<div class="cote-carte carte-google">
-              <h2>${G_LOGO}Retrouvez-nous sur Google</h2>
-              <p>Itinéraire, horaires et photos sur notre fiche Google.</p>
-              <p><a class="lien-fleche" href="${esc(S.liens.googleBusiness)}" target="_blank" rel="noopener">Voir notre fiche Google ${ico("fleche")}</a></p>
+              <h2>${G_LOGO}${fiche ? "Retrouvez-nous sur Google" : "Votre avis sur Google"}</h2>
+              <p>${fiche ? "Itinéraire, horaires et photos sur notre fiche Google." : "Une intervention réussie ? Une minute suffit pour le dire sur Google."}</p>
+              ${fiche ? `<p><a class="lien-fleche" href="${esc(fiche)}" target="_blank" rel="noopener">Voir notre fiche Google ${ico("fleche")}</a></p>` : ""}
               ${avis ? `<p><a class="lien-fleche" href="${esc(avis)}" target="_blank" rel="noopener">Laisser un avis sur Google ${ico("fleche")}</a></p>` : ""}
             </div>`;
 }
