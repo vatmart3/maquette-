@@ -85,7 +85,7 @@ window.SITE = {
 
   // Liens externes. La fiche Google Business Profile est le levier n°1 du référencement local.
   liens: {
-    googleBusiness: "", // À CONFIRMER : lien de la fiche Google (sert au bouton « Voir nos avis »)
+    googleBusiness: "https://share.google/Qvnrttz92JXcTVtTx", // lien de la fiche Google
     avisGoogle: "https://g.page/r/CYZuiTTfCuZAEBM/review", // lien « Laisser un avis » de la fiche Google
     facebook: "", // À CONFIRMER
     instagram: "", // À CONFIRMER
