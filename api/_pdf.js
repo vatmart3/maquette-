@@ -143,6 +143,7 @@ const rgb = (c, op) => c.map(n2).join(" ") + " " + op;
  * Retourne un Buffer PDF.
  */
 function creerPDF(donnees) {
+  const NOM = donnees.nomEntreprise || "";
   const pages = [];
   let ops;
   let y;
@@ -184,7 +185,7 @@ function creerPDF(donnees) {
   const hLogo = (lLogo * images[0].infos.h) / images[0].infos.l;
   image("Logo", MARGE, y - hLogo, lLogo, hLogo);
   const xNom = MARGE + lLogo + 12;
-  texte(xNom, y - 16, "Couvreur Proximité 34", "F2", 14.5, COULEURS.texte);
+  texte(xNom, y - 16, NOM, "F2", 14.5, COULEURS.texte);
   texte(xNom, y - 29, "COUVERTURE · ZINGUERIE · DÉPANNAGE", "F1", 7.2, COULEURS.gris);
   if (donnees.telephoneEntreprise) texte(xNom, y - 41, `${donnees.telephoneEntreprise} · Frontignan, Hérault`, "F1", 7.8, COULEURS.gris);
   const mots = String(donnees.titre || "Demande").toUpperCase().split(" ");
@@ -265,7 +266,7 @@ function creerPDF(donnees) {
   place(110);
   const hCadre = 98;
   cadre(MARGE, y - hCadre, LARGEUR, hCadre, COULEURS.marine, 1.2);
-  texte(MARGE + 14, y - 18, "SUIVI PAR COUVREUR PROXIMITÉ 34", "F2", 9.5, COULEURS.marine);
+  texte(MARGE + 14, y - 18, `SUIVI PAR ${NOM.toUpperCase()}`, "F2", 9.5, COULEURS.marine);
   const champSuivi = (x, yy, label, l) => {
     texte(x, yy, label, "F1", 8.5, COULEURS.gris);
     trait(x + largeurTexte(label, "F1", 8.5) + 6, yy - 2, x + l, yy - 2, COULEURS.grisClair, 0.6);
@@ -305,7 +306,7 @@ function creerPDF(donnees) {
   pages.forEach((o, i) => {
     ops = o;
     trait(MARGE, MARGE + 10, A4.l - MARGE, MARGE + 10, COULEURS.trait, 0.6);
-    texte(MARGE, MARGE - 2, `Couvreur Proximité 34${donnees.telephoneEntreprise ? " · " + donnees.telephoneEntreprise : ""} · ${donnees.reference}${donnees.page ? " · envoyée depuis " + donnees.page : ""}`, "F1", 7, COULEURS.gris);
+    texte(MARGE, MARGE - 2, `${NOM}${donnees.telephoneEntreprise ? " · " + donnees.telephoneEntreprise : ""} · ${donnees.reference}${donnees.page ? " · envoyée depuis " + donnees.page : ""}`, "F1", 7, COULEURS.gris);
     texteDroite(A4.l - MARGE, MARGE - 2, `Page ${i + 1} / ${pages.length}`, "F1", 7, COULEURS.gris);
   });
 
@@ -330,7 +331,7 @@ function creerPDF(donnees) {
   });
   objets[idCatalogue - 1] = Buffer.from(`<< /Type /Catalog /Pages ${idPages} 0 R >>`, "latin1");
   objets[idPages - 1] = Buffer.from(`<< /Type /Pages /Kids [${idsPages.map((k) => k + " 0 R").join(" ")}] /Count ${idsPages.length} >>`, "latin1");
-  const idInfos = ajouter(`<< /Title ${chaine(`${donnees.titre} ${donnees.reference}`)} /Author ${chaine("Site Couvreur Proximité 34")} /Producer ${chaine("Couvreur Proximité 34")} >>`);
+  const idInfos = ajouter(`<< /Title ${chaine(`${donnees.titre} ${donnees.reference}`)} /Author ${chaine(`Site ${NOM}`)} /Producer ${chaine(NOM)} >>`);
 
   const morceaux = [Buffer.from("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n", "latin1")];
   let pos = morceaux[0].length;

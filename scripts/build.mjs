@@ -144,7 +144,12 @@ const tel = "+33" + TEL_CHIFFRES.slice(1);
 const TEL_INTERNATIONAL = `+33 ${TEL_CHIFFRES[1]} ${TEL_CHIFFRES.slice(2).match(/\d{2}/g).join(" ")}`;
 S.telephone = TEL_NATIONAL;
 // Le numéro cité dans certaines descriptions (scripts/meta-seo.mjs) vient lui aussi de config.js.
-for (const m of Object.values(META)) m.d = m.d.replaceAll("{TEL}", TEL_NATIONAL);
+// … ainsi que le nom de l'entreprise ({NOM}), dans les titres et les descriptions.
+for (const m of Object.values(META)) {
+  m.d = m.d.replaceAll("{TEL}", TEL_NATIONAL).replaceAll("{NOM}", S.nom);
+  const variantes = (Array.isArray(m.t) ? m.t : [m.t]).map((x) => x.replaceAll("{NOM}", S.nom));
+  m.t = variantes.find((x) => [...x].length <= 60) || variantes[variantes.length - 1];
+}
 // Identité lue par la fonction d'envoi des formulaires (api/demande.js) : jamais recopiée à la main.
 fs.writeFileSync(
   path.join(RACINE, "api", "_entreprise.json"),
@@ -248,7 +253,7 @@ const LOGO = "logo-couvreur-proximite-34-frontignan";
 const srcset = (nom, largeurs, ext) => largeurs.map((w) => `/img/${nom}-${w}.${ext} ${w}w`).join(", ");
 const LARGEURS_MAISON = [640, 1024, 1672];
 const SRCSET_MAISON_AVIF = srcset(MAISON, LARGEURS_MAISON, "avif");
-const ALT_LOGO = "Couvreur Proximité 34 – couvreur à Frontignan";
+const ALT_LOGO = "{NOM} – couvreur à Frontignan";
 
 // Image déclinée en AVIF et WebP par scripts/images.mjs : <picture> avec repli WebP,
 // largeur et hauteur explicites (pas de décalage de mise en page).
@@ -275,11 +280,11 @@ function imageOG(p) {
     [/^\/zone-intervention$/, "Zone d'intervention"],
   ];
   const t = types.find(([re]) => re.test(p.path));
-  const titre = p.og?.titre || p.title.replace(/\s*\|\s*Couvreur Proximité 34$/, "");
-  if (!t || !OG_DISPO || p.noindex) return { url: `${BASE}/og.jpg`, alt: "Couvreur Proximité 34, couvreur à Frontignan, réparation, réfection et dépannage de toiture" };
+  const titre = p.og?.titre || p.title.replace(` | ${S.nom}`, "");
+  if (!t || !OG_DISPO || p.noindex) return { url: `${BASE}/og.jpg`, alt: "{NOM}, couvreur à Frontignan, réparation, réfection et dépannage de toiture" };
   const nom = ogNom(p.path);
-  OG_A_GENERER.push({ nom, titre, type: p.og?.type || t[1], sousTitre: "Couvreur zingueur à Frontignan, dans tout l'Hérault", pied: `${S.telephone} · ${S.adresse.ville}, Hérault` });
-  return { url: `${BASE}/img/og/${nom}.jpg`, alt: `${titre}, Couvreur Proximité 34 couvreur zingueur à Frontignan` };
+  OG_A_GENERER.push({ nom, nomEntreprise: S.nom, titre, type: p.og?.type || t[1], sousTitre: "Couvreur zingueur à Frontignan, dans tout l'Hérault", pied: `${S.telephone} · ${S.adresse.ville}, Hérault` });
+  return { url: `${BASE}/img/og/${nom}.jpg`, alt: `${titre}, {NOM} couvreur zingueur à Frontignan` };
 }
 
 // Mesure d'audience sans cookie (config.statistiques), injectée seulement si elle est renseignée.
@@ -301,7 +306,14 @@ const titrePage = (t) => {
   return [...t].length > 60 ? t.replace(suffixe, "") : t;
 };
 
+// Le nom de l'entreprise n'est écrit qu'une fois, dans config.js : partout ailleurs, le jeton {NOM}.
+const avecNom = (t) => (typeof t === "string" ? t.replaceAll("{NOM}", S.nom) : t);
+
 function head(p) {
+  p.title = avecNom(p.title);
+  p.description = avecNom(p.description);
+  p.ogTitle = avecNom(p.ogTitle);
+  if (p.og?.titre) p.og.titre = avecNom(p.og.titre);
   // Titre et description rédigés page par page (scripts/meta-seo.mjs).
   if (META[p.path] && !p.noindex) {
     p.title = META[p.path].t;
@@ -747,7 +759,7 @@ function formDepannage() {
             ${choix({ legende: "Sur place", name: "acces", options: ["Présence sur place possible", "Accès extérieur disponible"] })}
           `, "bloc--teinte")}
           </div>
-          ${consentement("J'autorise Couvreur Proximité 34 à me recontacter au sujet de cette demande.")}
+          ${consentement("J'autorise {NOM} à me recontacter au sujet de cette demande.")}
           <div class="formulaire__envoi">
             <button class="bouton bouton--orange bouton--grand" type="submit">${ico("alerte")}Envoyer ma demande de dépannage</button>
           </div>
@@ -779,7 +791,7 @@ function formDevis() {
             ${champ({ label: "E-mail", name: "email", type: "email", attrs: 'autocomplete="email"' })}
             ${champ({ label: "Vous êtes", name: "profil", type: "select", options: ["Propriétaire", "Locataire", "Syndic / gestionnaire", "Professionnel"] })}
           `)}
-          ${consentement("J'autorise Couvreur Proximité 34 à me recontacter au sujet de ma demande de devis.")}
+          ${consentement("J'autorise {NOM} à me recontacter au sujet de ma demande de devis.")}
           <div class="formulaire__envoi">
             <button class="bouton bouton--orange bouton--grand" type="submit">${ico("devis")}Recevoir mon devis gratuit</button>
           </div>
@@ -807,7 +819,7 @@ function formRdv() {
             ${champ({ label: "Téléphone", name: "telephone", type: "tel", requis: true, message: "Indiquez un numéro pour confirmer le rendez-vous.", attrs: 'inputmode="tel" autocomplete="tel"' })}
             ${champ({ label: "E-mail", name: "email", type: "email", attrs: 'autocomplete="email"' })}
           `)}
-          ${consentement("J'autorise Couvreur Proximité 34 à me recontacter pour confirmer ce rendez-vous.")}
+          ${consentement("J'autorise {NOM} à me recontacter pour confirmer ce rendez-vous.")}
           <div class="formulaire__envoi">
             <button class="bouton bouton--orange bouton--grand" type="submit">${ico("agenda")}Demander ce rendez-vous</button>
             <p>On vous rappelle pour confirmer l'heure exacte.</p>
@@ -827,7 +839,7 @@ function formContact() {
             ${champ({ label: "E-mail", name: "email", type: "email", attrs: 'autocomplete="email"', large: true })}
             ${champ({ label: "Message", name: "message", type: "textarea", requis: true, message: "Écrivez votre message.", large: true })}
           `)}
-          ${consentement("J'autorise Couvreur Proximité 34 à me recontacter au sujet de ce message.")}
+          ${consentement("J'autorise {NOM} à me recontacter au sujet de ce message.")}
           <div class="formulaire__envoi"><button class="bouton bouton--orange bouton--grand" type="submit">${ico("mail")}Envoyer mon message</button></div>
           ${retour}
         </form>`;
@@ -840,7 +852,7 @@ function formContact() {
 const APRES_DEMANDE = `<div class="cote-carte" data-commun>
             <h2>Après votre demande</h2>
             <ol class="suite-demande">
-              <li><span class="mono">01</span><span><strong>Réception immédiate</strong>Votre demande arrive directement chez Couvreur Proximité 34.</span></li>
+              <li><span class="mono">01</span><span><strong>Réception immédiate</strong>Votre demande arrive directement chez {NOM}.</span></li>
               <li><span class="mono">02</span><span><strong>Rappel dans la journée</strong>On fait le point avec vous par téléphone.</span></li>
               <li><span class="mono">03</span><span><strong>Visite et devis</strong>Diagnostic sur place, prix écrit avant tout travail.</span></li>
             </ol>
@@ -991,7 +1003,7 @@ function gerantHtml() {
   const g = S.gerant || {};
   const nom = String(S.legal?.directeurPublication || "").startsWith(g.prenom || "\u0000") ? S.legal.directeurPublication : g.prenom;
   const intro = nom
-    ? `<p>Couvreur Proximité 34 est l'entreprise de ${esc(nom)}, entrepreneur individuel, couvreur zingueur installé à ${esc(S.adresse.ville)}, dans l'Hérault.</p>`
+    ? `<p>{NOM} est l'entreprise de ${esc(nom)}, entrepreneur individuel, couvreur zingueur installé à ${esc(S.adresse.ville)}, dans l'Hérault.</p>`
     : "";
   const bio = g.bio ? String(g.bio).split(/\n{2,}/).map((x) => `<p>${fr(x)}</p>`).join("") : "";
   const photo = g.photo ? `<figure class="gerant__photo"><img src="${esc(g.photo)}" alt="${esc(nom || g.prenom)}, ${esc(S.nom)}" width="480" height="600" loading="lazy" decoding="async"></figure>` : "";
@@ -1160,6 +1172,7 @@ function listeRealisations(liste, titre, idTitre = "titre-realisations") {
 const pages = [];
 const GENERES = []; // toutes les pages écrites, pour le contrôle qualité
 const ecrire = (fichier, html, meta) => {
+  html = avecNom(html);
   // H1 imposé par scripts/meta-seo.mjs (service + ville).
   const h1 = META[meta?.path]?.h1;
   if (h1) html = html.replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${fr(h1)}</h1>`);
@@ -1181,8 +1194,8 @@ const ecrire = (fichier, html, meta) => {
     path: "/",
     og: { titre: "Couvreur à Frontignan, votre toiture entre de bonnes mains" },
     photoAccroche: true,
-    title: "Couvreur à Frontignan, réparation de toiture | Couvreur Proximité 34",
-    ogTitle: "Couvreur Proximité 34, couvreur à Frontignan",
+    title: "Couvreur à Frontignan, réparation de toiture | {NOM}",
+    ogTitle: "{NOM}, couvreur à Frontignan",
     description: `Couvreur zingueur à Frontignan pour fuites, tuiles cassées, réfection de toiture, démoussage, gouttières. Dépannage rapide à Sète et Balaruc. Devis gratuit.`,
     jsonld: [ldEntreprise(), ldSite, ldFaq(FAQ_ACCUEIL)],
   };
@@ -1321,7 +1334,7 @@ for (const v of VILLES_PAGES) {
     id: "zone",
     path: v.path,
     og: { titre: `Couvreur à ${v.nom}`, type: `Commune · ${v.cp}` },
-    title: titreCourt([`Couvreur à ${v.nom} (${v.cp}), réparation de toiture | Couvreur Proximité 34`, `Couvreur à ${v.nom} (${v.cp}), toiture | Couvreur Proximité 34`, `Couvreur à ${v.nom} (${v.cp}) | Couvreur Proximité 34`]),
+    title: titreCourt([`Couvreur à ${v.nom} (${v.cp}), réparation de toiture | {NOM}`, `Couvreur à ${v.nom} (${v.cp}), toiture | {NOM}`, `Couvreur à ${v.nom} (${v.cp}) | {NOM}`]),
     description: v.description || `Couvreur à ${v.nom} (${v.cp}) pour fuites, tuiles cassées, réfection, démoussage et gouttières. Artisan de Frontignan, devis gratuit.`,
     jsonld: [
       ldEntreprise(),
@@ -1496,7 +1509,7 @@ function carteHerault() {
   const [mx, my] = proj([43.3, 3.8]);
   return `<figure class="carte">
         <svg viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="titre-carte">
-          <title id="titre-carte">Carte schématique de l'Hérault et des secteurs d'intervention de Couvreur Proximité 34</title>
+          <title id="titre-carte">Carte schématique de l'Hérault et des secteurs d'intervention de {NOM}</title>
           ${zones}
           <path class="carte__dept" d="${chemin(contour)}"/>
           <g class="carte__villes" aria-hidden="true">${points}</g>
@@ -1515,7 +1528,7 @@ for (const sec of SECTEURS_PAGES) pageSecteur(sec);
   const p = {
     id: "zone",
     path: "/zone-intervention",
-    title: "Couvreur dans l'Hérault, zone d'intervention | Couvreur Proximité 34",
+    title: "Couvreur dans l'Hérault, zone d'intervention | {NOM}",
     description: "Couvreur à Frontignan, on intervient dans tout l'Hérault, du Bassin de Thau à Montpellier, Béziers, Agde, Lunel, Clermont-l'Hérault et Bédarieux.",
     og: { titre: "Couvreur dans l'Hérault", type: "Zone d'intervention" },
     jsonld: [ldEntreprise(), nettoyer({ ...ldService("Couverture, zinguerie et dépannage de toiture", "/zone-intervention"), areaServed: [HERAULT, ...SECTEURS_PAGES.map((x) => ({ "@type": "AdministrativeArea", name: x.nom }))] }), ar.ld],
@@ -1560,7 +1573,7 @@ ${bandeauCta()}` +
   const p = {
     id: "depannage",
     path: "/depannage-toiture",
-    title: "Dépannage de toiture à Frontignan, demande en ligne | Couvreur Proximité 34",
+    title: "Dépannage de toiture à Frontignan, demande en ligne | {NOM}",
     description: `Fuite de toiture, tuiles arrachées, dégâts après orage à Frontignan, Sète et alentours. Faites votre demande de dépannage en ligne ou appelez le ${S.telephone}.`,
     jsonld: [
       ldEntreprise(),
@@ -1609,7 +1622,7 @@ ${bandeauCta()}` +
   const p = {
     id: "devis",
     path: "/devis-toiture",
-    title: "Devis toiture gratuit à Frontignan | Couvreur Proximité 34",
+    title: "Devis toiture gratuit à Frontignan | {NOM}",
     description: "Demandez votre devis gratuit de couvreur à Frontignan et alentours pour une réfection, une réparation, un démoussage, de la zinguerie ou la charpente.",
     jsonld: [ldEntreprise(), ar.ld],
   };
@@ -1647,7 +1660,7 @@ ${bandeauCta()}` +
   const p = {
     id: "rdv",
     path: "/rendez-vous",
-    title: "Prendre rendez-vous avec un couvreur à Frontignan | Couvreur Proximité 34",
+    title: "Prendre rendez-vous avec un couvreur à Frontignan | {NOM}",
     description: "Prenez rendez-vous pour un diagnostic de toiture gratuit à Frontignan et alentours. Choisissez une date et un créneau, nous confirmons par téléphone.",
     jsonld: [ldEntreprise(), ar.ld],
   };
@@ -1686,8 +1699,8 @@ ${bandeauCta()}` +
   const p = {
     id: "contact",
     path: "/contact",
-    title: "Contacter Couvreur Proximité 34, couvreur à Frontignan",
-    description: `Contactez Couvreur Proximité 34 à Frontignan par téléphone au ${S.telephone}, par e-mail ou en ligne pour un devis, un dépannage ou un rendez-vous.`,
+    title: "Contacter {NOM}, couvreur à Frontignan",
+    description: `Contactez {NOM} à Frontignan par téléphone au ${S.telephone}, par e-mail ou en ligne pour un devis, un dépannage ou un rendez-vous.`,
     jsonld: [ldEntreprise(), ar.ld],
   };
   const html =
@@ -1706,7 +1719,7 @@ ${bandeauCta()}` +
           ${formContact()}
           <aside class="formulaire-page__cote">
             <div class="cote-carte">
-              <h2>Couvreur Proximité 34</h2>
+              <h2>{NOM}</h2>
               <address>${[confirme(a.rue), `${a.codePostal} ${a.ville}`].filter(Boolean).join("<br>")}<br><a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a></address>
               <p>${esc(HORAIRES)}</p>
             </div>
@@ -1726,18 +1739,18 @@ ${bandeauCta()}` +
   const p = {
     id: "apropos",
     path: "/a-propos",
-    title: "À propos de Couvreur Proximité 34, couvreur à Frontignan",
-    description: "Couvreur Proximité 34, couvreur zingueur installé à Frontignan. Nos engagements, notre façon de travailler et notre zone d'intervention dans l'Hérault.",
+    title: "À propos de {NOM}, couvreur à Frontignan",
+    description: "{NOM}, couvreur zingueur installé à Frontignan. Nos engagements, notre façon de travailler et notre zone d'intervention dans l'Hérault.",
     jsonld: [ldEntreprise(), ar.ld],
   };
   const html =
     head(p) +
-    enTetePage({ h1: "Un couvreur d'ici, pour les toitures d'ici", chapo: `Couvreur Proximité 34 est une entreprise de couverture et de zinguerie installée à ${S.adresse.ville}. Notre métier, garder votre maison au sec durablement.`, ariane: ar.html }) +
+    enTetePage({ h1: "Un couvreur d'ici, pour les toitures d'ici", chapo: `{NOM} est une entreprise de couverture et de zinguerie installée à ${S.adresse.ville}. Notre métier, garder votre maison au sec durablement.`, ariane: ar.html }) +
     `
     <section class="section section--claire">
       <div class="conteneur article">
         <div class="article__corps">
-          <h2>Qui est derrière Couvreur Proximité 34</h2>
+          <h2>Qui est derrière {NOM}</h2>
           ${gerantHtml()}
           <h2>Notre façon de travailler</h2>
           <p>Une toiture se répare dans les règles de l'art. On trouve la cause avant de traiter le symptôme, on explique ce qu'on fait et on annonce le prix avant de commencer.</p>
@@ -1800,10 +1813,10 @@ ${bandeauCta()}` +
     id: "avis",
     path: "/avis",
     noindex: !avecAvis,
-    title: "Avis clients de Couvreur Proximité 34, couvreur à Frontignan",
+    title: "Avis clients de {NOM}, couvreur à Frontignan",
     description: AVIS_GOOGLE
-      ? "Les avis Google laissés par les clients de Couvreur Proximité 34, à Frontignan, après une réparation, une réfection ou un dépannage de toiture."
-      : "Les avis des clients de Couvreur Proximité 34, couvreur à Frontignan, après une réparation, une réfection, un entretien ou un dépannage de toiture.",
+      ? "Les avis Google laissés par les clients de {NOM}, à Frontignan, après une réparation, une réfection ou un dépannage de toiture."
+      : "Les avis des clients de {NOM}, couvreur à Frontignan, après une réparation, une réfection, un entretien ou un dépannage de toiture.",
     jsonld: [ldEntreprise(), ar.ld],
   };
   const cible = lienGoogle ? `href="${esc(lienGoogle)}" target="_blank" rel="noopener"` : `href="/avis/laisser"`;
@@ -1812,7 +1825,7 @@ ${bandeauCta()}` +
   const etoile = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l2.8 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.1l-5.7 3 1.2-6.3L2.9 9.4l6.3-.8z"/></svg>`;
   const html =
     head(p) +
-    enTetePage({ h1: "Avis de nos clients", chapo: "Vous avez fait appel à Couvreur Proximité 34 pour votre toiture ? Votre avis aide les habitants de Frontignan et des alentours à choisir leur couvreur.", ariane: ar.html, sansActions: true }) +
+    enTetePage({ h1: "Avis de nos clients", chapo: "Vous avez fait appel à {NOM} pour votre toiture ? Votre avis aide les habitants de Frontignan et des alentours à choisir leur couvreur.", ariane: ar.html, sansActions: true }) +
     `${avisHtml()}
     <section class="section section--claire" aria-labelledby="titre-laisser-avis">
       <div class="conteneur avis-google">
@@ -1824,8 +1837,8 @@ ${bandeauCta()}` +
         </div>` : ""}
         <div class="avis-google__texte laisser-avis">
           <h2 id="titre-laisser-avis">Votre avis compte</h2>
-          <p class="texte">Une réparation, une réfection ou un dépannage avec Couvreur Proximité 34 ? Dites-le en quelques mots sur Google. Cela prend une minute, et c'est la meilleure façon d'aider vos voisins à trouver un couvreur de confiance.</p>
-          <a class="etoiles-noter" ${cible} data-track="avis" aria-label="Noter Couvreur Proximité 34 sur Google">${etoile.repeat(5)}<span>Donnez votre note</span></a>
+          <p class="texte">Une réparation, une réfection ou un dépannage avec {NOM} ? Dites-le en quelques mots sur Google. Cela prend une minute, et c'est la meilleure façon d'aider vos voisins à trouver un couvreur de confiance.</p>
+          <a class="etoiles-noter" ${cible} data-track="avis" aria-label="Noter {NOM} sur Google">${etoile.repeat(5)}<span>Donnez votre note</span></a>
           <a class="bouton bouton--orange bouton--grand bouton-google" ${cible} data-track="avis"><span class="bouton-google__g">${G}</span>Laissez votre avis sur Google</a>
           ${fiable("liens.googleBusiness") ? `<p><a class="lien-fleche" href="${esc(S.liens.googleBusiness)}" target="_blank" rel="noopener">Voir notre fiche Google ${ico("fleche")}</a></p>` : ""}
         </div>
@@ -1850,7 +1863,7 @@ ${bandeauCta()}` +
     v.redirects.unshift({ source: "/avis/laisser", destination: lien, permanent: false });
     fs.rmSync(path.join(RACINE, "avis", "laisser.html"), { force: true });
   } else {
-    const p = { id: "avis", path: "/avis/laisser", noindex: true, title: `Laisser un avis | ${S.nom}`, description: "Laisser un avis sur Couvreur Proximité 34, couvreur zingueur à Frontignan.", jsonld: [] };
+    const p = { id: "avis", path: "/avis/laisser", noindex: true, title: `Laisser un avis | ${S.nom}`, description: "Laisser un avis sur {NOM}, couvreur zingueur à Frontignan.", jsonld: [] };
     ecrire(
       "avis/laisser.html",
       head(p) +
@@ -1880,8 +1893,8 @@ if (avecRealisations) {
   const p = {
     id: "realisations",
     path: "/realisations",
-    title: "Réalisations, chantiers de toiture dans l'Hérault | Couvreur Proximité 34",
-    description: `Les chantiers de couverture réalisés par Couvreur Proximité 34, couvreur à Frontignan, avec le problème constaté, les travaux et le résultat. ${REALISATIONS.length} fiche(s) à consulter.`,
+    title: "Réalisations, chantiers de toiture dans l'Hérault | {NOM}",
+    description: `Les chantiers de couverture réalisés par {NOM}, couvreur à Frontignan, avec le problème constaté, les travaux et le résultat. ${REALISATIONS.length} fiche(s) à consulter.`,
     jsonld: [ldEntreprise(), ar.ld],
   };
   const html =
@@ -1925,9 +1938,9 @@ ${bandeauCta()}` +
     const pc = {
       id: "realisations",
       path: c.path,
-      title: titreCourt([`${titreChantier(c)}, ${c.date} | Couvreur Proximité 34`, `${titreChantier(c)} | Couvreur Proximité 34`]),
+      title: titreCourt([`${titreChantier(c)}, ${c.date} | {NOM}`, `${titreChantier(c)} | {NOM}`]),
       description: (() => {
-        let d = desc.length < 120 ? `${desc} Chantier réalisé par Couvreur Proximité 34, couvreur zingueur à Frontignan.` : desc;
+        let d = desc.length < 120 ? `${desc} Chantier réalisé par {NOM}, couvreur zingueur à Frontignan.` : desc;
         return d.length > 158 ? d.slice(0, 155).replace(/\s+\S*$/, "") + "…" : d;
       })(),
       jsonld: [
@@ -2041,8 +2054,8 @@ const ldArticle = (a) =>
   const p = {
     id: "conseils",
     path: "/conseils",
-    title: "Conseils toiture d'un couvreur de l'Hérault | Couvreur Proximité 34",
-    description: "Fuite, tramontane, choix des tuiles, démoussage, autorisations de travaux. Les conseils pratiques de Couvreur Proximité 34 pour votre toiture.",
+    title: "Conseils toiture d'un couvreur de l'Hérault | {NOM}",
+    description: "Fuite, tramontane, choix des tuiles, démoussage, autorisations de travaux. Les conseils pratiques de {NOM} pour votre toiture.",
     jsonld: [ldEntreprise(), ar.ld, nettoyer({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Conseils toiture", url: urlPage("/conseils"), hasPart: ARTICLES_PAGES.map((a) => ({ "@type": "Article", headline: a.titre, url: urlPage(a.path) })) })],
   };
   const html =
@@ -2281,7 +2294,7 @@ const QA = (() => {
   const existe = (c) =>
     c === "/" || chemins.has(c) || redirections.includes(c) || (fs.existsSync(path.join(RACINE, c)) && fs.statSync(path.join(RACINE, c)).isFile());
   const qa = controler(GENERES, { base: BASE, sitemap: pages.map((p) => p.path), existe });
-  qa.erreurs.push(...verifierMeta(pages.map((p) => p.path)));
+  qa.erreurs.push(...verifierMeta(pages.map((p) => p.path), S.nom));
   return qa;
 })();
 

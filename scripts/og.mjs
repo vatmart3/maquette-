@@ -33,7 +33,7 @@ function lignes(texte, max) {
   return out;
 }
 
-function gabarit({ titre, sousTitre, type, pied = "" }, photo) {
+function gabarit({ titre, sousTitre, type, pied = "", nomEntreprise: nom = "" }, photo) {
   const marque = "data:image/png;base64," + fs.readFileSync(path.join(RACINE, "img", "logo-cp34.png")).toString("base64");
   let taille = 66;
   let tl = lignes(titre, 22);
@@ -52,7 +52,7 @@ function gabarit({ titre, sousTitre, type, pied = "" }, photo) {
   <rect width="1200" height="630" fill="url(#voile)"/>
   <rect x="0" y="600" width="1200" height="30" fill="#C65D28"/>
   <image x="72" y="56" width="120" height="55" href="${marque}"/>
-  <text x="206" y="98" font-family="ARV Titre" font-size="30" fill="#F7F5F0" letter-spacing="0.5">Couvreur Proximité 34</text>
+  <text x="206" y="98" font-family="ARV Titre" font-size="30" fill="#F7F5F0" letter-spacing="0.5">${esc(nom)}</text>
   <text x="72" y="${yTitre - taille - 8}" font-family="ARV Mono" font-size="24" fill="#EE8E55">${esc(type)}</text>
   ${tl.map((l, i) => `<text x="72" y="${yTitre + i * taille * 1.1}" font-family="ARV Titre" font-size="${taille}" fill="#F7F5F0">${esc(l)}</text>`).join("\n  ")}
   <text x="72" y="${yTitre + (tl.length - 1) * taille * 1.1 + 64}" font-family="ARV Texte" font-size="28" fill="#D3DCE3">${esc(sousTitre)}</text>
@@ -88,7 +88,7 @@ export async function genererOG(images) {
     images.map(async (img) => {
       const fichier = `${img.nom}.jpg`;
       attendus.add(fichier);
-      const empreinte = crypto.createHash("sha1").update(VERSION_GABARIT + JSON.stringify([img.titre, img.sousTitre, img.type, img.pied])).digest("hex").slice(0, 12);
+      const empreinte = crypto.createHash("sha1").update(VERSION_GABARIT + JSON.stringify([img.titre, img.sousTitre, img.type, img.pied, img.nomEntreprise])).digest("hex").slice(0, 12);
       nouveau[fichier] = empreinte;
       if (cache[fichier] === empreinte && fs.existsSync(path.join(SORTIE, fichier))) return;
       await sharp(Buffer.from(gabarit(img, photo))).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(SORTIE, fichier));

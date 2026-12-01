@@ -5,16 +5,14 @@
  *  - description de 140 à 155 caractères, avec service, ville, bénéfice, « devis gratuit » et appel à l'action ;
  *  - aucun titre ni aucune description en double.
  * Clé : chemin de la page. Les pages en noindex n'ont pas besoin d'entrée.
- * {TEL} est remplacé au build par le numéro de config.js (source unique).
+ * {TEL} et {NOM} sont remplacés au build par le numéro et le nom de config.js (source unique).
  */
 
-const MARQUE = " | Couvreur Proximité 34";
+const MARQUE = " | {NOM}";
 const t = (base) => base + MARQUE;
-// Commune : la variante la plus complète qui tient dans les 60 caractères.
-const tv = (ville, cp) =>
-  [`Couvreur à ${ville} (${cp}), toiture`, `Couvreur à ${ville} (${cp})`, `Couvreur toiture à ${ville}`, `Couvreur à ${ville}`]
-    .map(t)
-    .find((x) => [...x].length <= 60);
+// Commune : liste de variantes, de la plus complète à la plus courte. Le build garde la première
+// qui tient dans les 60 caractères une fois {NOM} remplacé par le vrai nom.
+const tv = (ville, cp) => [`Couvreur à ${ville} (${cp}), toiture`, `Couvreur à ${ville} (${cp})`, `Couvreur toiture à ${ville}`, `Couvreur à ${ville}`].map(t);
 
 export const META = {
   "/": {
@@ -23,23 +21,23 @@ export const META = {
   },
   "/a-propos": {
     t: t("Votre couvreur zingueur à Frontignan"),
-    d: "Couvreur Proximité 34, artisan couvreur zingueur à Frontignan : nos engagements, notre méthode et notre zone dans l'Hérault. Devis gratuit, contactez-nous.",
+    d: "{NOM}, artisan couvreur zingueur à Frontignan : nos engagements, notre méthode et notre zone dans l'Hérault. Devis gratuit, contactez-nous.",
   },
   "/avis": {
     t: t("Avis clients, couvreur Frontignan"),
-    d: "Avis des clients de Couvreur Proximité 34 à Frontignan après une réparation, une réfection ou un dépannage de toiture. Devis gratuit, demandez le vôtre.",
+    d: "Avis des clients de {NOM} à Frontignan après une réparation, une réfection ou un dépannage de toiture. Devis gratuit, demandez le vôtre.",
   },
   "/confidentialite": {
     t: t("Confidentialité du site, couvreur 34"),
-    d: "Confidentialité chez Couvreur Proximité 34, couvreur à Frontignan : données des formulaires, durée de conservation, vos droits. Devis gratuit en ligne.",
+    d: "Confidentialité chez {NOM}, couvreur à Frontignan : données des formulaires, durée de conservation, vos droits. Devis gratuit en ligne.",
   },
   "/mentions-legales": {
     t: t("Mentions légales du site, Hérault"),
-    d: "Mentions légales de Couvreur Proximité 34, couvreur zingueur à Frontignan (Hérault) : éditeur, SIRET, hébergement, contact. Devis gratuit, appelez.",
+    d: "Mentions légales de {NOM}, couvreur zingueur à Frontignan (Hérault) : éditeur, SIRET, hébergement, contact. Devis gratuit, appelez.",
   },
   "/contact": {
     t: t("Contacter un couvreur à Frontignan"),
-    d: "Contactez Couvreur Proximité 34 à Frontignan au {TEL}, par e-mail ou en ligne, pour un dépannage ou un rendez-vous. Devis gratuit et rapide.",
+    d: "Contactez {NOM} à Frontignan au {TEL}, par e-mail ou en ligne, pour un dépannage ou un rendez-vous. Devis gratuit et rapide.",
   },
   "/devis-toiture": {
     t: t("Devis toiture gratuit à Frontignan"),
@@ -301,7 +299,8 @@ export const META = {
 };
 
 // Contrôle des règles : renvoie la liste des erreurs (vide si tout est conforme).
-export function verifierMeta(cheminsIndexables) {
+export function verifierMeta(cheminsIndexables, nom) {
+  const marque = MARQUE.replace("{NOM}", nom);
   const erreurs = [];
   const vusT = new Map();
   const vusD = new Map();
@@ -314,7 +313,7 @@ export function verifierMeta(cheminsIndexables) {
     const lt = [...m.t].length;
     const ld = [...m.d].length;
     if (lt < 50 || lt > 60) erreurs.push(`${chemin} : titre de ${lt} caractères (50 à 60) « ${m.t} »`);
-    if (!m.t.endsWith(MARQUE)) erreurs.push(`${chemin} : le titre doit finir par « ${MARQUE.trim()} »`);
+    if (!m.t.endsWith(marque)) erreurs.push(`${chemin} : le titre doit finir par « ${marque.trim()} »`);
     if (ld < 140 || ld > 155) erreurs.push(`${chemin} : description de ${ld} caractères (140 à 155)`);
     if (!/devis gratuit/i.test(m.d)) erreurs.push(`${chemin} : « devis gratuit » absent de la description`);
     if (vusT.has(m.t)) erreurs.push(`${chemin} : titre identique à ${vusT.get(m.t)}`);
