@@ -92,7 +92,9 @@ for (const f of pages) {
     if (o.aggregateRating || (o["@type"] === "RoofingContractor" && o.review)) err(rel, "aggregateRating ou review sur l'entreprise");
     for (const k of cles) if (k !== "@id") parcourir(o[k], false);
   };
-  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+  const blocs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (blocs.length > 1) err(rel, `${blocs.length} balises JSON-LD (une seule attendue, en @graph)`);
+  for (const m of blocs) {
     try {
       parcourir(JSON.parse(m[1]), true);
     } catch {
@@ -100,7 +102,9 @@ for (const f of pages) {
     }
   }
   for (const [id, n] of definis) if (n > 1) err(rel, `@id défini ${n} fois : ${id}`);
-  for (const id of references) if (!definis.has(id)) err(rel, `@id référencé mais absent de la page : ${id}`);
+  // L'entreprise et le site sont définis sur l'accueil : les autres pages peuvent y renvoyer.
+  const GLOBAUX = new Set([`${SITE_URL}/#entreprise`, `${SITE_URL}/#site`]);
+  for (const id of references) if (!definis.has(id) && !GLOBAUX.has(id)) err(rel, `@id référencé mais défini nulle part : ${id}`);
 
   const canon = html.match(/<link rel="canonical" href="([^"]+)"/);
   if (!canon) err(rel, "canonical absente");

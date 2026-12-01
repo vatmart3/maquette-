@@ -5,10 +5,11 @@
   "scripts": {
     "build": "node build.mjs",
     "check-links": "node check-links.mjs",
-    "verifier": "node build.mjs && node check-links.mjs",
+    "verifier": "node build.mjs && node check-links.mjs && node verifier-donnees.mjs",
     "images": "node images.mjs",
     "photos": "node photos.mjs",
-    "indexnow": "node indexnow.mjs"
+    "indexnow": "node indexnow.mjs",
+    "verifier-donnees": "node verifier-donnees.mjs"
   },
   "devDependencies": {
     "beasties": "^0.2.0",

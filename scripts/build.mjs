@@ -253,7 +253,7 @@ const LOGO = "logo-couvreur-proximite-34-frontignan";
 const srcset = (nom, largeurs, ext) => largeurs.map((w) => `/img/${nom}-${w}.${ext} ${w}w`).join(", ");
 const LARGEURS_MAISON = [640, 1024, 1672];
 const SRCSET_MAISON_AVIF = srcset(MAISON, LARGEURS_MAISON, "avif");
-const ALT_LOGO = "{NOM} – couvreur à Frontignan";
+const ALT_LOGO = "{NOM} – accueil";
 
 // Image déclinée en AVIF et WebP par scripts/images.mjs : <picture> avec repli WebP,
 // largeur et hauteur explicites (pas de décalage de mise en page).
@@ -320,9 +320,15 @@ function head(p) {
     p.description = META[p.path].d;
   }
   p.title = titrePage(p.title);
-  if (!p.jsonld.some((o) => o["@type"] === "RoofingContractor")) p.jsonld.unshift(ldEntreprise());
+  // Données structurées : une seule balise par page, en @graph. La fiche complète de l'entreprise
+  // n'est déclarée que sur l'accueil ; les autres pages y renvoient par son @id (provider, publisher…).
+  const graphe = p.jsonld
+    .flat()
+    .filter(Boolean)
+    .filter((o) => p.path === "/" || o["@type"] !== "RoofingContractor")
+    .map(({ "@context": _, ...o }) => o);
   const og = imageOG(p);
-  const ld = p.jsonld.map((o) => `  <script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n");
+  const ld = graphe.length ? `  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graphe })}</script>` : "";
   // Accueil : la photo de la maison est l'élément principal, chargée en priorité (taille adaptée à l'écran).
   // Accueil : écran de chargement à la première visite de la session (très court), connexion
   // anticipée au serveur de la 3D, image de la maison chargée en priorité.
@@ -342,9 +348,9 @@ function head(p) {
   <link rel="canonical" href="${urlPage(p.path)}">${S.googleVerification ? `\n  <meta name="google-site-verification" content="${esc(S.googleVerification)}">` : ""}
   <meta name="theme-color" content="#243746">
   <meta name="geo.region" content="FR-34">
-  <meta name="geo.placename" content="${esc(S.adresse.ville)}">
-  <meta name="geo.position" content="${S.adresse.latitude};${S.adresse.longitude}">
-  <meta name="ICBM" content="${S.adresse.latitude}, ${S.adresse.longitude}">
+  <meta name="geo.placename" content="${esc(p.geo?.nom || S.adresse.ville)}">${(p.geo ? p.geo.lat && p.geo.lng : true) ? `
+  <meta name="geo.position" content="${p.geo ? p.geo.lat : S.adresse.latitude};${p.geo ? p.geo.lng : S.adresse.longitude}">
+  <meta name="ICBM" content="${p.geo ? p.geo.lat : S.adresse.latitude}, ${p.geo ? p.geo.lng : S.adresse.longitude}">` : ""}
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" sizes="180x180">
@@ -556,7 +562,7 @@ function ldEntreprise() {
       addressCountry: a.pays,
     },
     geo: fiable("adresse.latitude") && fiable("adresse.longitude") ? { "@type": "GeoCoordinates", latitude: a.latitude, longitude: a.longitude } : undefined,
-    areaServed: zoneDesservie(),
+    areaServed: VILLES_PAGES.map((v) => ({ "@type": "City", name: v.nom })),
     openingHoursSpecification: fiable("horaires.texte")
       ? S.horaires.plages.map((x) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: x.jours, opens: x.ouverture, closes: x.fermeture }))
       : undefined,
@@ -621,6 +627,7 @@ function nettoyer(o) {
 const ldSite = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": BASE + "/#site",
   name: S.nom,
   url: BASE + "/",
   inLanguage: "fr-FR",
@@ -1081,10 +1088,14 @@ function avisHtml() {
     </section>`;
 }
 
-function enTetePage({ h1, chapo, ariane, rappel, illustration = true, ancre = "", apres = "", sansActions = false }) {
+// photoAlt : texte alternatif de la photo d'en-tête quand elle porte du sens (pages commune) ;
+// sans lui, la photo est un fond décoratif (alt vide, masquée aux lecteurs d'écran).
+function enTetePage({ h1, chapo, ariane, rappel, illustration = true, ancre = "", apres = "", sansActions = false, photoAlt = "" }) {
   return `
     <section class="tete-page">
-      ${illustration ? `<div class="tete-page__photo" aria-hidden="true">${picture(MAISON, LARGEURS_MAISON, { sizes: SIZES_MAISON, l: 1672, h: 941, defaut: 1024, attrs: ' fetchpriority="high" decoding="async"' })}</div>` : ""}
+      ${illustration ? (photoAlt
+        ? `<div class="tete-page__photo">${picture(MAISON, LARGEURS_MAISON, { sizes: SIZES_MAISON, l: 1672, h: 941, defaut: 1024, alt: photoAlt, attrs: ' fetchpriority="high" decoding="async"' })}</div>`
+        : `<div class="tete-page__photo" aria-hidden="true">${picture(MAISON, LARGEURS_MAISON, { sizes: SIZES_MAISON, l: 1672, h: 941, defaut: 1024, attrs: ' fetchpriority="high" decoding="async"' })}</div>`) : ""}
       <div class="conteneur tete-page__grille${rappel ? "" : " tete-page__grille--seule"}">
         <div class="tete-page__texte">
           ${ariane}
@@ -1334,11 +1345,12 @@ for (const v of VILLES_PAGES) {
     id: "zone",
     path: v.path,
     og: { titre: `Couvreur à ${v.nom}`, type: `Commune · ${v.cp}` },
+    geo: { nom: v.nom, lat: v.lat, lng: v.lng },
     title: titreCourt([`Couvreur à ${v.nom} (${v.cp}), réparation de toiture | {NOM}`, `Couvreur à ${v.nom} (${v.cp}), toiture | {NOM}`, `Couvreur à ${v.nom} (${v.cp}) | {NOM}`]),
     description: v.description || `Couvreur à ${v.nom} (${v.cp}) pour fuites, tuiles cassées, réfection, démoussage et gouttières. Artisan de Frontignan, devis gratuit.`,
     jsonld: [
       ldEntreprise(),
-      { ...ldService(`Couvreur à ${v.nom}`, v.path, v.nom), areaServed: { "@type": "City", name: v.nom, geo: { "@type": "GeoCoordinates", latitude: v.lat, longitude: v.lng } } },
+      { ...ldService(`Couvreur à ${v.nom}`, v.path, v.nom), areaServed: { "@type": "City", name: v.nom, ...(v.cp ? { address: { "@type": "PostalAddress", postalCode: v.cp, addressLocality: v.nom, addressCountry: "FR" } } : {}), ...(v.lat && v.lng ? { geo: { "@type": "GeoCoordinates", latitude: v.lat, longitude: v.lng } } : {}) } },
       ar.ld,
       ldFaq(v.faq),
       ...ldImages(photosV, v.nom),
@@ -1346,7 +1358,7 @@ for (const v of VILLES_PAGES) {
   };
   const html =
     head(p) +
-    enTetePage({ h1: `Couvreur à ${v.nom}`, chapo: v.intro, ariane: ar.html }) +
+    enTetePage({ h1: `Couvreur à ${v.nom}`, chapo: v.intro, ariane: ar.html, photoAlt: `Maison en pierre et toiture en tuiles canal, image d'illustration pour votre couvreur à ${v.nom}` }) +
     `
     <section class="section section--claire">
       <div class="conteneur article">
@@ -2350,6 +2362,9 @@ const QA = (() => {
         );
       }
     }
+    // beasties écrit alt="" sous la forme « alt » : on remet la forme explicite, que tous les
+    // outils d'audit reconnaissent comme une image décorative.
+    html = html.replace(/(<img\b[^>]*?)\salt(?=[\s>])/g, '$1 alt=""');
     fs.writeFileSync(f, compacter(html));
   }
   if (!ESBUILD || !BEASTIES) avertissements.push("Optimisation partielle : lancez « npm install --prefix scripts » (esbuild, beasties) puis relancez le build.");

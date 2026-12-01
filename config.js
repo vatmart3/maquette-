@@ -25,7 +25,7 @@ window.SITE = {
     rue: "", // À CONFIRMER : numéro et rue (laisser vide pour ne pas l'afficher)
     codePostal: "34110",
     ville: "Frontignan",
-    region: "Hérault",
+    region: "Occitanie", // région administrative (addressRegion des données Google)
     pays: "FR",
     // Coordonnées GPS de l'entreprise (par défaut : centre de Frontignan).
     latitude: 43.4483,
