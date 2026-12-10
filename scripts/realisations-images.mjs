@@ -29,4 +29,7 @@ for (const f of fs.readdirSync(SOURCE).filter((x) => /\.jpe?g$/i.test(x)).sort()
   manifeste[fichier] = { nom, largeurs, l: width, h: height };
   console.log(`${nom} : ${largeurs.join(", ")} px`);
 }
+// Fichiers qui ne correspondent plus à aucune photo (photo retirée ou remplacée) : supprimés.
+const attendus = new Set(["realisations.json", ...Object.values(manifeste).flatMap((m) => m.largeurs.flatMap((l) => [`${m.nom}-${l}.avif`, `${m.nom}-${l}.webp`]))]);
+for (const f of fs.readdirSync(SORTIE)) if (!attendus.has(f)) fs.rmSync(path.join(SORTIE, f));
 fs.writeFileSync(path.join(SORTIE, "realisations.json"), JSON.stringify(manifeste, null, 1) + "\n");

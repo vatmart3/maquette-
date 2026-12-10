@@ -3,10 +3,10 @@
   "nom": "chantier-couvreur-couverture-neuve-tuiles-anthracite-maison-neuve",
   "largeurs": [
    480,
-   720
+   1200
   ],
-  "l": 720,
-  "h": 720
+  "l": 1600,
+  "h": 1200
  },
  "27-pose-tuiles-sur-liteaux-et-ecran-sous-toiture": {
   "nom": "chantier-couvreur-pose-tuiles-sur-liteaux-et-ecran-sous-toiture",
@@ -120,10 +120,10 @@
   "nom": "chantier-couvreur-couverture-refaite-en-tuiles-neuves",
   "largeurs": [
    480,
-   1088
+   1200
   ],
-  "l": 1088,
-  "h": 863
+  "l": 1600,
+  "h": 1200
  },
  "40-auvent-sous-face-bois-et-gouttiere": {
   "nom": "chantier-couvreur-auvent-sous-face-bois-et-gouttiere",
@@ -163,6 +163,141 @@
  },
  "44-pose-closoir-faitage-tuiles-anthracite": {
   "nom": "chantier-couvreur-pose-closoir-faitage-tuiles-anthracite",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1200,
+  "h": 1600
+ },
+ "48-liteaux-neufs-sous-tuiles-canal-deposees": {
+  "nom": "chantier-couvreur-liteaux-neufs-sous-tuiles-canal-deposees",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 720
+ },
+ "49-maison-neuve-toiture-tuiles-anthracite-terminee": {
+  "nom": "chantier-couvreur-maison-neuve-toiture-tuiles-anthracite-terminee",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1200,
+  "h": 1600
+ },
+ "50-ecran-sous-toiture-et-liteaux-avant-tuiles": {
+  "nom": "chantier-couvreur-ecran-sous-toiture-et-liteaux-avant-tuiles",
+  "largeurs": [
+   480,
+   1152
+  ],
+  "l": 1152,
+  "h": 1536
+ },
+ "52-pose-tuiles-sur-versant-en-cours": {
+  "nom": "chantier-couvreur-pose-tuiles-sur-versant-en-cours",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1200,
+  "h": 1600
+ },
+ "53-charpente-fermettes-maison-neuve-exterieur": {
+  "nom": "chantier-couvreur-charpente-fermettes-maison-neuve-exterieur",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 1200
+ },
+ "54-tuiles-canal-moussues-a-reprendre": {
+  "nom": "chantier-couvreur-tuiles-canal-moussues-a-reprendre",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1205,
+  "h": 1600
+ },
+ "56-maison-en-pierre-toiture-en-cours-de-reprise": {
+  "nom": "chantier-couvreur-maison-en-pierre-toiture-en-cours-de-reprise",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1205,
+  "h": 1600
+ },
+ "57-toitures-tuiles-batiments-en-pierre": {
+  "nom": "chantier-couvreur-toitures-tuiles-batiments-en-pierre",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 900
+ },
+ "58-solin-le-long-du-mur-enduit-refait": {
+  "nom": "chantier-couvreur-solin-le-long-du-mur-enduit-refait",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 900
+ },
+ "59-chevrons-neufs-contre-cheminee-apres-incendie": {
+  "nom": "chantier-couvreur-chevrons-neufs-contre-cheminee-apres-incendie",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1200,
+  "h": 1600
+ },
+ "60-voligeage-neuf-sur-toute-la-toiture": {
+  "nom": "chantier-couvreur-voligeage-neuf-sur-toute-la-toiture",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1457,
+  "h": 1129
+ },
+ "61-bande-solin-entre-tuiles-canal-et-mur": {
+  "nom": "chantier-couvreur-bande-solin-entre-tuiles-canal-et-mur",
+  "largeurs": [
+   480,
+   900
+  ],
+  "l": 900,
+  "h": 1600
+ },
+ "62-toiture-decouverte-voliges-neuves-en-pose": {
+  "nom": "chantier-couvreur-toiture-decouverte-voliges-neuves-en-pose",
+  "largeurs": [
+   480,
+   1152
+  ],
+  "l": 1152,
+  "h": 1536
+ },
+ "63-couverture-bac-acier-rouge": {
+  "nom": "chantier-couvreur-couverture-bac-acier-rouge",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1200,
+  "h": 1600
+ },
+ "64-bachage-toiture-ardoise": {
+  "nom": "chantier-couvreur-bachage-toiture-ardoise",
   "largeurs": [
    480,
    1200

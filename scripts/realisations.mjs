@@ -12,6 +12,7 @@ export const CATEGORIES = [
   { k: "plaques", nom: "Plaques et étanchéité" },
   { k: "auvent", nom: "Auvent en bois" },
   { k: "entretien", nom: "Nettoyage et entretien" },
+  { k: "urgence", nom: "Bâchage et mise hors d'eau" },
 ];
 
 // fichier : nom dans photos/realisations/ sans extension ; service : page service liée.
@@ -35,4 +36,19 @@ export const REALISATIONS = [
   { fichier: "38-reprise-etancheite-le-long-du-mur", categorie: "plaques", service: "etancheite-toit-terrasse", titre: "Solin repris le long d'un mur", legende: "Raccord entre le mur et la couverture en plaques ondulées, repris au mortier, chantier en cours." },
   { fichier: "32-tuiles-canal-anciennes-couvertes-de-lichens", categorie: "entretien", service: "demoussage-toiture", titre: "Tuiles canal à traiter", legende: "Vieilles tuiles canal couvertes de lichens, avant traitement." },
   { fichier: "34-auvent-tuiles-vu-de-face", categorie: "auvent", service: "refection-toiture", titre: "L'auvent vu de face", legende: "L'auvent couvert de tuiles canal et sa gouttière, vus depuis le portail." },
+  { fichier: "49-maison-neuve-toiture-tuiles-anthracite-terminee", categorie: "couverture", service: "refection-toiture", titre: "Toiture en tuiles anthracite terminée", legende: "Maison neuve en briques avec sa toiture en tuiles anthracite terminée et ses débords de toit." },
+  { fichier: "63-couverture-bac-acier-rouge", categorie: "plaques", service: "refection-toiture", titre: "Couverture en bac acier", legende: "Toiture neuve en bac acier rouge, avec son faîtage et ses rives." },
+  { fichier: "64-bachage-toiture-ardoise", categorie: "urgence", service: "bachage-urgence", titre: "Bâche de protection sur ardoises", legende: "Bâche tendue et tenue par des liteaux sur une toiture en ardoise, en attendant les travaux." },
+  { fichier: "60-voligeage-neuf-sur-toute-la-toiture", categorie: "couverture", service: "refection-toiture", titre: "Voligeage neuf", legende: "Voliges en bois neuves posées sur toute la toiture, avant la couverture." },
+  { fichier: "53-charpente-fermettes-maison-neuve-exterieur", categorie: "charpente", service: "charpente", titre: "Fermettes posées, vues de l'extérieur", legende: "Charpente en fermettes posée sur une maison neuve en briques, avant la couverture." },
+  { fichier: "61-bande-solin-entre-tuiles-canal-et-mur", categorie: "plaques", service: "zinguerie-gouttieres", titre: "Bande de solin contre un mur", legende: "Bande d'étanchéité posée entre les tuiles canal et le mur, avant la reprise de l'enduit." },
+  { fichier: "50-ecran-sous-toiture-et-liteaux-avant-tuiles", categorie: "couverture", service: "refection-toiture", titre: "Écran sous-toiture et liteaux", legende: "Écran sous-toiture et liteaux posés, premières tuiles en rive, outils sur le versant." },
+  { fichier: "59-chevrons-neufs-contre-cheminee-apres-incendie", categorie: "charpente", service: "charpente", titre: "Chevrons neufs après un incendie", legende: "Chevrons et liteaux neufs posés contre la cheminée, au-dessus des bois brûlés." },
+  { fichier: "54-tuiles-canal-moussues-a-reprendre", categorie: "entretien", service: "demoussage-toiture", titre: "Tuiles canal à reprendre", legende: "Tuiles canal couvertes de mousses et de lichens, avec leurs chapeaux de ventilation, avant intervention." },
+  { fichier: "52-pose-tuiles-sur-versant-en-cours", categorie: "couverture", service: "refection-toiture", titre: "Pose des tuiles sur un versant", legende: "Paquets de tuiles neuves sur les liteaux d'un versant, l'autre versant déjà couvert." },
+  { fichier: "58-solin-le-long-du-mur-enduit-refait", categorie: "plaques", service: "zinguerie-gouttieres", titre: "Solin le long d'un mur", legende: "Bande de solin fixée contre le mur, l'enduit repris par-dessus pour fermer le raccord." },
+  { fichier: "62-toiture-decouverte-voliges-neuves-en-pose", categorie: "charpente", service: "charpente", titre: "Toiture découverte, voliges en pose", legende: "Ancienne couverture déposée : vieux chevrons mis à nu d'un côté, voliges neuves en pose de l'autre." },
+  { fichier: "48-liteaux-neufs-sous-tuiles-canal-deposees", categorie: "couverture", service: "refection-toiture", titre: "Liteaux neufs sous tuiles canal", legende: "Tuiles canal déposées et empilées, liteaux neufs posés sur le versant avant la repose." },
+  { fichier: "56-maison-en-pierre-toiture-en-cours-de-reprise", categorie: "couverture", service: "refection-toiture", titre: "Toiture d'une maison en pierre en cours de reprise", legende: "Maison en pierre : une partie de la toiture découverte, tuiles empilées le long du faîtage, échelle en place." },
+  { fichier: "57-toitures-tuiles-batiments-en-pierre", categorie: "couverture", service: "refection-toiture", titre: "Toitures en tuiles de bâtiments en pierre", legende: "Toitures en tuiles d'un ensemble de bâtiments en pierre, vues depuis le chantier." },
 ];
