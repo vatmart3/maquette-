@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { SERVICES, VILLES, FAQ_ACCUEIL, FAQ_DEPANNAGE } from "./contenu.mjs";
 import { controler } from "./qa.mjs";
 import { CHANTIERS } from "./chantiers.mjs";
+import { CATEGORIES as CATEGORIES_GALERIE, REALISATIONS as GALERIE_SOURCE } from "./realisations.mjs";
 import { SECTEURS } from "./secteurs.mjs";
 import { VILLES_HERAULT } from "./communes-herault.mjs";
 import { ARTICLES } from "./articles.mjs";
@@ -226,6 +227,7 @@ const NAV = [
   { id: "accueil", href: "/", texte: "Accueil" },
   { id: "apropos", href: "/a-propos", texte: "À propos" },
   { id: "contact", href: "/contact", texte: "Contact" },
+  ...(GALERIE_SOURCE.length ? [{ id: "realisations", href: "/realisations", texte: "Réalisations" }] : []),
   { id: "avis", href: "/avis", texte: "Avis" },
 ];
 // Seuls les vrais avis complets sont publiés, recopiés tels quels. Source « Google » (fiche Google)
@@ -244,7 +246,13 @@ const MOYENNE = AVIS.length ? AVIS.reduce((t, a) => t + a.note, 0) / AVIS.length
 const G_LOGO = `<svg class="logo-google" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
 // Note Google réelle (moyenne des avis affichés) avec lien vers la page Avis.
 const noteGoogle = (clair) => (AVIS.length ? `<a class="note-google${clair ? " note-google--clair" : ""}" href="/avis">${AVIS_GOOGLE ? `<span class="note-google__g">${G_LOGO}</span>` : ""}<span class="note-google__etoiles" aria-hidden="true"><span>★★★★★</span><span style="width:${((MOYENNE / 5) * 100).toFixed(0)}%">★★★★★</span></span><strong>${MOYENNE.toFixed(1).replace(".", ",")}/5</strong><span>${AVIS_GOOGLE ? `sur Google · ${AVIS.length} avis` : `${AVIS.length} avis clients`}</span></a>` : "");
-const avecRealisations = CHANTIERS.length > 0;
+// Galerie des réalisations : photos réelles préparées par scripts/realisations-images.mjs.
+const MANIFESTE_GALERIE = (() => {
+  const f = path.join(RACINE, "img", "realisations", "realisations.json");
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
+})();
+const GALERIE = GALERIE_SOURCE.filter((x) => MANIFESTE_GALERIE[x.fichier]).map((x) => ({ ...x, ...MANIFESTE_GALERIE[x.fichier] }));
+const avecRealisations = CHANTIERS.length > 0 || GALERIE.length > 0;
 // Photo de l'accueil : tailles disponibles et largeur affichée (moitié droite sur ordinateur, pleine largeur sur téléphone).
 // Photo de l'accueil (2000 × 945), en plein écran : sur un téléphone en hauteur, elle est affichée
 // à la hauteur de l'écran (donc plus large que lui).
@@ -1017,6 +1025,39 @@ function gerantHtml() {
   return `<div class="gerant${photo ? " gerant--photo" : ""}">${photo}<div>${intro}${bio}</div></div>`;
 }
 
+// Grille de photos de chantier. Chaque photo s'ouvre en grand dans la visionneuse (site.js).
+function galerieChantiers(photos, { lien = true, sizes = "(min-width: 1100px) 300px, (min-width: 640px) 45vw, 92vw" } = {}) {
+  const nomCat = Object.fromEntries(CATEGORIES_GALERIE.map((c) => [c.k, c.nom]));
+  return `<ul class="galerie-chantiers" data-galerie>
+          ${photos
+            .map((x) => {
+              const grand = `/img/realisations/${x.nom}-${x.largeurs[x.largeurs.length - 1]}.webp`;
+              const svc = SERVICES_PAGES.find((s) => s.slug === x.service);
+              return `<li data-categorie="${x.categorie}">
+            <button type="button" class="galerie-chantiers__ouvrir" data-grand="${grand}" data-titre="${esc(x.titre)}" data-legende="${esc(x.legende)}"${svc ? ` data-service="${svc.path}" data-service-nom="${esc(svc.court)}"` : ""} aria-label="Agrandir la photo : ${esc(x.titre)}">
+              ${picture(`realisations/${x.nom}`, x.largeurs, { sizes, l: x.l, h: x.h, defaut: x.largeurs[0], cls: "galerie-chantiers__photo", alt: `${x.titre}. ${x.legende}`, attrs: ' loading="lazy" decoding="async"' })}
+            </button>
+            <p class="galerie-chantiers__titre">${esc(x.titre)}<span>${esc(nomCat[x.categorie] || "")}</span></p>
+          </li>`;
+            })
+            .join("\n          ")}
+        </ul>${lien ? `\n        <p class="texte"><a class="lien-fleche" href="/realisations">Voir toutes nos réalisations ${ico("fleche")}</a></p>` : ""}`;
+}
+
+// Bloc « Nos chantiers en photos » (accueil, pages service).
+function blocChantiers(photos, titre, chapo, idTitre = "titre-chantiers") {
+  if (!photos.length) return "";
+  return `
+    <section class="section" aria-labelledby="${idTitre}">
+      <div class="conteneur">
+        <p class="petit-titre">Nos réalisations</p>
+        <h2 id="${idTitre}">${esc(titre)}</h2>
+        ${chapo ? `<p class="texte">${esc(chapo)}</p>` : ""}
+        ${galerieChantiers(photos)}
+      </div>
+    </section>`;
+}
+
 // Carte « Retrouvez-nous sur Google » : affichée seulement quand le lien de la fiche est renseigné.
 function carteGoogle() {
   const fiche = fiable("liens.googleBusiness");
@@ -1240,6 +1281,7 @@ const ecrire = (fichier, html, meta) => {
       </div>
     </section>
 ${avantApresHtml()}
+${blocChantiers(["25-couverture-neuve-tuiles-anthracite-maison-neuve", "43-pose-faitage-sur-closoir-tuiles-neuves", "30-charpente-fermettes-maison-neuve", "36-auvent-bois-couvert-de-tuiles"].map((f) => GALERIE.find((x) => x.fichier === f)).filter(Boolean), "Nos chantiers en photos", "Quelques chantiers de couverture, de faîtage et de charpente, photographiés sur place.", "titre-chantiers-accueil")}
 
     <hr class="separateur" aria-hidden="true">
     <section class="section section--claire" aria-labelledby="titre-zone">
@@ -1312,6 +1354,7 @@ for (const s of SERVICES_PAGES) {
     </section>
 ${galerie(photosS, `${s.court}, photos de nos chantiers`)}
 ${listeRealisations(REALISATIONS.filter((c) => c.service === s.slug), `${s.court}, nos réalisations`)}
+${blocChantiers(GALERIE.filter((x) => x.service === s.slug).slice(0, 4), `${s.court}, nos chantiers en photos`, "", "titre-chantiers-service")}
 ${garantiesHtml()}
     <section class="section" aria-labelledby="titre-communes-service">
       <div class="conteneur">
@@ -1897,8 +1940,54 @@ ${bandeauCta()}` +
   fs.writeFileSync(fv, JSON.stringify(v, null, 2) + "\n");
 }
 
+/* --- Réalisations : galerie de photos de chantiers (sans fiches détaillées) --- */
+if (!CHANTIERS.length && GALERIE.length) {
+  const ar = filAriane([{ nom: "Réalisations", path: "/realisations" }]);
+  const p = {
+    id: "realisations",
+    path: "/realisations",
+    title: "Réalisations, chantiers de toiture | {NOM}",
+    description: "Photos de chantiers de {NOM}.",
+    jsonld: [
+      ar.ld,
+      {
+        "@context": "https://schema.org",
+        "@type": "ImageGallery",
+        name: "Réalisations de {NOM}",
+        url: urlPage("/realisations"),
+        about: { "@id": ENTREPRISE_ID },
+        associatedMedia: GALERIE.map((x) => ({
+          "@type": "ImageObject",
+          contentUrl: `${BASE}/img/realisations/${x.nom}-${x.largeurs[x.largeurs.length - 1]}.webp`,
+          name: x.titre,
+          caption: x.legende,
+        })),
+      },
+    ],
+  };
+  const comptes = Object.fromEntries(CATEGORIES_GALERIE.map((c) => [c.k, GALERIE.filter((x) => x.categorie === c.k).length]));
+  const html =
+    head(p) +
+    enTetePage({ h1: "Nos réalisations de toiture", chapo: "Couvertures neuves, faîtages, charpentes, plaques ondulées, auvent : quelques chantiers en photos, tels qu'on les a laissés.", ariane: ar.html }) +
+    `
+    <section class="section section--claire" aria-labelledby="titre-galerie">
+      <div class="conteneur">
+        <h2 id="titre-galerie" class="sr">Photos de nos chantiers</h2>
+        <div class="filtres-galerie" role="group" aria-label="Filtrer les photos par type de travaux" data-filtres-galerie>
+          <button type="button" aria-pressed="true" data-categorie="">Tout <span>${GALERIE.length}</span></button>
+          ${CATEGORIES_GALERIE.filter((c) => comptes[c.k]).map((c) => `<button type="button" aria-pressed="false" data-categorie="${c.k}">${esc(c.nom)} <span>${comptes[c.k]}</span></button>`).join("\n          ")}
+        </div>
+        ${galerieChantiers(GALERIE, { lien: false })}
+      </div>
+    </section>
+${bandeauCta()}` +
+    pied() +
+    FIN_PAGE();
+  ecrire("realisations.html", html, { path: "/realisations", priorite: "0.7" });
+}
+
 /* --- Réalisations (seulement s'il existe de vrais chantiers) --- */
-if (avecRealisations) {
+if (CHANTIERS.length) {
   const ar = filAriane([{ nom: "Réalisations", path: "/realisations" }]);
   const services = [...new Set(REALISATIONS.map((c) => c.service))];
   const communes = [...new Set(REALISATIONS.map((c) => c.commune))];
@@ -2019,7 +2108,8 @@ ${bandeauCta()}` +
     ecrire(`realisations/${c.slug}.html`, htmlC, { path: c.path, priorite: "0.5", images: photosC });
   }
 } else {
-  fs.rmSync(path.join(RACINE, "realisations.html"), { force: true });
+  // Pas de fiches détaillées : la page /realisations n'existe que si la galerie a des photos.
+  if (!GALERIE.length) fs.rmSync(path.join(RACINE, "realisations.html"), { force: true });
   fs.rmSync(path.join(RACINE, "realisations"), { recursive: true, force: true });
 }
 

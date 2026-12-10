@@ -1,0 +1,173 @@
+{
+ "25-couverture-neuve-tuiles-anthracite-maison-neuve": {
+  "nom": "chantier-couvreur-couverture-neuve-tuiles-anthracite-maison-neuve",
+  "largeurs": [
+   480,
+   720
+  ],
+  "l": 720,
+  "h": 720
+ },
+ "27-pose-tuiles-sur-liteaux-et-ecran-sous-toiture": {
+  "nom": "chantier-couvreur-pose-tuiles-sur-liteaux-et-ecran-sous-toiture",
+  "largeurs": [
+   480,
+   720
+  ],
+  "l": 720,
+  "h": 720
+ },
+ "28-remplacement-plaques-ondulees-et-solin": {
+  "nom": "chantier-couvreur-remplacement-plaques-ondulees-et-solin",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 1205
+ },
+ "29-peinture-de-toiture-sur-plaques-ondulees": {
+  "nom": "chantier-couvreur-peinture-de-toiture-sur-plaques-ondulees",
+  "largeurs": [
+   480,
+   720
+  ],
+  "l": 720,
+  "h": 1600
+ },
+ "30-charpente-fermettes-maison-neuve": {
+  "nom": "chantier-couvreur-charpente-fermettes-maison-neuve",
+  "largeurs": [
+   480,
+   720
+  ],
+  "l": 720,
+  "h": 720
+ },
+ "31-nettoyage-toiture-tuiles-en-cours": {
+  "nom": "chantier-couvreur-nettoyage-toiture-tuiles-en-cours",
+  "largeurs": [
+   480,
+   720
+  ],
+  "l": 720,
+  "h": 720
+ },
+ "32-tuiles-canal-anciennes-couvertes-de-lichens": {
+  "nom": "chantier-couvreur-tuiles-canal-anciennes-couvertes-de-lichens",
+  "largeurs": [
+   480,
+   900
+  ],
+  "l": 900,
+  "h": 1600
+ },
+ "33-reprise-charpente-et-liteaux-apres-incendie": {
+  "nom": "chantier-couvreur-reprise-charpente-et-liteaux-apres-incendie",
+  "largeurs": [
+   480,
+   720
+  ],
+  "l": 720,
+  "h": 720
+ },
+ "34-auvent-tuiles-vu-de-face": {
+  "nom": "chantier-couvreur-auvent-tuiles-vu-de-face",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 900
+ },
+ "35-toiture-tuiles-canal-faitages-scelles": {
+  "nom": "chantier-couvreur-toiture-tuiles-canal-faitages-scelles",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 1205
+ },
+ "36-auvent-bois-couvert-de-tuiles": {
+  "nom": "chantier-couvreur-auvent-bois-couvert-de-tuiles",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 900
+ },
+ "37-refection-arretier-au-mortier": {
+  "nom": "chantier-couvreur-refection-arretier-au-mortier",
+  "largeurs": [
+   480,
+   900
+  ],
+  "l": 900,
+  "h": 1600
+ },
+ "38-reprise-etancheite-le-long-du-mur": {
+  "nom": "chantier-couvreur-reprise-etancheite-le-long-du-mur",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 1205
+ },
+ "39-couverture-refaite-en-tuiles-neuves": {
+  "nom": "chantier-couvreur-couverture-refaite-en-tuiles-neuves",
+  "largeurs": [
+   480,
+   1088
+  ],
+  "l": 1088,
+  "h": 863
+ },
+ "40-auvent-sous-face-bois-et-gouttiere": {
+  "nom": "chantier-couvreur-auvent-sous-face-bois-et-gouttiere",
+  "largeurs": [
+   480,
+   900
+  ],
+  "l": 900,
+  "h": 1600
+ },
+ "41-auvent-termine-vue-de-la-rue": {
+  "nom": "chantier-couvreur-auvent-termine-vue-de-la-rue",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 900
+ },
+ "42-depose-couverture-liteaux-a-reprendre": {
+  "nom": "chantier-couvreur-depose-couverture-liteaux-a-reprendre",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 1200
+ },
+ "43-pose-faitage-sur-closoir-tuiles-neuves": {
+  "nom": "chantier-couvreur-pose-faitage-sur-closoir-tuiles-neuves",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1600,
+  "h": 1200
+ },
+ "44-pose-closoir-faitage-tuiles-anthracite": {
+  "nom": "chantier-couvreur-pose-closoir-faitage-tuiles-anthracite",
+  "largeurs": [
+   480,
+   1200
+  ],
+  "l": 1200,
+  "h": 1600
+ }
+}

@@ -129,6 +129,80 @@
     maj();
   });
 
+  /* ---------- Réalisations : filtres et visionneuse plein écran ---------- */
+
+  var filtresGalerie = document.querySelector("[data-filtres-galerie]");
+  if (filtresGalerie) {
+    filtresGalerie.addEventListener("click", function (e) {
+      var bouton = e.target.closest("button[data-categorie]");
+      if (!bouton) return;
+      var cat = bouton.getAttribute("data-categorie");
+      filtresGalerie.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b === bouton ? "true" : "false"); });
+      document.querySelectorAll("[data-galerie] li").forEach(function (li) { li.hidden = !!cat && li.getAttribute("data-categorie") !== cat; });
+    });
+  }
+
+  if (document.querySelector("[data-galerie]") && window.HTMLDialogElement) {
+    var svg = function (d) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+    var dlg = document.createElement("dialog");
+    dlg.className = "visionneuse";
+    dlg.setAttribute("aria-label", "Photo de chantier agrandie");
+    dlg.innerHTML =
+      '<div class="visionneuse__cadre">' +
+      '<button type="button" class="visionneuse__fermer" aria-label="Fermer">' + svg("M6 6l12 12M18 6L6 18") + "</button>" +
+      '<img class="visionneuse__image" alt="">' +
+      '<div class="visionneuse__texte"><p class="visionneuse__titre"></p><p class="visionneuse__legende"></p>' +
+      '<p class="visionneuse__bas"><span class="visionneuse__compte"></span><a class="visionneuse__service" href="/realisations" hidden></a></p></div>' +
+      '<button type="button" class="visionneuse__prec" aria-label="Photo précédente">' + svg("M5 12h14M13 6l6 6-6 6") + "</button>" +
+      '<button type="button" class="visionneuse__suiv" aria-label="Photo suivante">' + svg("M5 12h14M13 6l6 6-6 6") + "</button>" +
+      "</div>";
+    document.body.appendChild(dlg);
+    var image = dlg.querySelector(".visionneuse__image");
+    var liste = [];
+    var rang = 0;
+    var montrer = function (i) {
+      rang = (i + liste.length) % liste.length;
+      var b = liste[rang];
+      image.src = b.getAttribute("data-grand");
+      image.alt = b.getAttribute("data-titre") + ". " + b.getAttribute("data-legende");
+      dlg.querySelector(".visionneuse__titre").textContent = b.getAttribute("data-titre");
+      dlg.querySelector(".visionneuse__legende").textContent = b.getAttribute("data-legende");
+      dlg.querySelector(".visionneuse__compte").textContent = rang + 1 + " / " + liste.length;
+      var lien = dlg.querySelector(".visionneuse__service");
+      var url = b.getAttribute("data-service");
+      lien.hidden = !url || url === location.pathname;
+      if (url) { lien.href = url; lien.textContent = "Voir le service : " + b.getAttribute("data-service-nom"); }
+      var seul = liste.length < 2;
+      dlg.querySelector(".visionneuse__prec").hidden = seul;
+      dlg.querySelector(".visionneuse__suiv").hidden = seul;
+    };
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest(".galerie-chantiers__ouvrir");
+      if (!b) return;
+      var galerie = b.closest("[data-galerie]");
+      liste = Array.prototype.filter.call(galerie.querySelectorAll(".galerie-chantiers__ouvrir"), function (x) { return !x.closest("li").hidden; });
+      montrer(liste.indexOf(b));
+      dlg.showModal();
+    });
+    dlg.querySelector(".visionneuse__fermer").addEventListener("click", function () { dlg.close(); });
+    dlg.querySelector(".visionneuse__prec").addEventListener("click", function () { montrer(rang - 1); });
+    dlg.querySelector(".visionneuse__suiv").addEventListener("click", function () { montrer(rang + 1); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg || e.target.classList.contains("visionneuse__cadre")) dlg.close(); });
+    dlg.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") montrer(rang - 1);
+      if (e.key === "ArrowRight") montrer(rang + 1);
+    });
+    // Balayage au doigt sur téléphone
+    var x0 = null;
+    image.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    image.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) montrer(rang + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+  }
+
   /* ---------- Filtres des réalisations ---------- */
 
   var filtres = document.querySelector("[data-filtres]");

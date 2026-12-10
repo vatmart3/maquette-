@@ -9,7 +9,8 @@
     "images": "node images.mjs",
     "photos": "node photos.mjs",
     "indexnow": "node indexnow.mjs",
-    "verifier-donnees": "node verifier-donnees.mjs"
+    "verifier-donnees": "node verifier-donnees.mjs",
+    "realisations": "node realisations-images.mjs"
   },
   "devDependencies": {
     "beasties": "^0.2.0",

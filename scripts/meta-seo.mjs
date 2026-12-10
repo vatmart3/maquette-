@@ -55,6 +55,10 @@ export const META = {
     t: t("Couvreur dans tout l'Hérault (34)"),
     d: "Couvreur basé à Frontignan, on intervient dans tout l'Hérault, du Bassin de Thau à Montpellier, Béziers, Agde et Lunel. Devis gratuit, appelez-nous.",
   },
+  "/realisations": {
+    t: t("Réalisations, chantiers de toiture"),
+    d: "Photos de nos chantiers de toiture dans l'Hérault : couvertures neuves, faîtages, charpentes, plaques ondulées et auvent. Devis gratuit, appelez-nous.",
+  },
   "/conseils": {
     t: t("Conseils toiture, couvreur Hérault"),
     d: "Fuite, tramontane, tuiles, démoussage, autorisations : les conseils d'un couvreur de Frontignan pour votre toiture. Devis gratuit, posez vos questions.",
