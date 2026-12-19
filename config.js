@@ -22,7 +22,7 @@ window.SITE = {
   email: "couvreurproximite34@gmail.com",
 
   adresse: {
-    rue: "", // À CONFIRMER : numéro et rue (laisser vide pour ne pas l'afficher)
+    rue: "44 impasse des Géraniums",
     codePostal: "34110",
     ville: "Frontignan",
     region: "Occitanie", // région administrative (addressRegion des données Google)
@@ -63,7 +63,7 @@ window.SITE = {
     // Entrepreneur individuel : nom et mention « EI » obligatoires (loi du 14 février 2022).
     raisonSociale: "Steven Medou, entrepreneur individuel (EI)",
     // Adresse du siège enregistrée au répertoire SIRENE (obligatoire dans les mentions légales).
-    siege: "22 rue Jean Roger, 34300 Agde",
+    siege: "44 impasse des Géraniums, 34110 Frontignan",
     siret: "908 585 870 00011",
     tva: "FR04908585870",
     ape: "4391B, travaux de couverture par éléments",
