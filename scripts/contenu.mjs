@@ -25,7 +25,7 @@ export const SERVICES = [
       {
         h2: "Quand faut-il refaire sa toiture ?",
         p: [
-          "Une toiture en tuiles bien entretenue dure longtemps, mais elle finit par s'user. Les tuiles deviennent poreuses et gélives, les liteaux pourrissent, le mortier du faîtage se fissure. Sous le soleil et les embruns du littoral, ce vieillissement est plus rapide côté mer.",
+          "Il faut refaire sa toiture quand les réparations ne tiennent plus et que l'usure touche tout un pan. Une toiture en tuiles bien entretenue dure longtemps, mais elle finit par s'user. Les tuiles deviennent poreuses et gélives, les liteaux pourrissent, le mortier du faîtage se fissure. Sous le soleil et les embruns du littoral, ce vieillissement est plus rapide côté mer.",
           "Une tuile cassée isolée ne justifie pas de tout refaire. Un [remplacement de tuiles](/services/remplacement-tuiles) suffit alors. Notre guide pour décider s'il vaut mieux [refaire ou réparer sa toiture](/conseils/refaire-ou-reparer-toiture) aide à faire la différence avant même la visite.",
         ],
         liste: [
@@ -36,7 +36,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Ce que comprend une réfection",
+        h2: "Que comprend une réfection de toiture ?",
         p: [
           "On dépose l'ancienne couverture, on contrôle la charpente, puis on reconstruit couche par couche. Les tuiles en bon état peuvent être triées et réemployées, notamment les tuiles canal anciennes, très recherchées.",
         ],
@@ -87,7 +87,7 @@ export const SERVICES = [
     faq: [
       {
         q: "Combien de temps dure une réfection de toiture ?",
-        r: "Cela dépend de la surface, du nombre de pans, de l'accès et de la météo. La durée prévue est indiquée sur le devis, et on vous prévient si la pluie oblige à décaler une étape.",
+        r: "La durée est fixée sur le devis, après la visite. Elle dépend de quatre choses, la surface et le nombre de pans, l'état de la charpente découvert à la dépose, l'accès pour l'échafaudage et la météo. On vous prévient si la pluie oblige à décaler une étape.",
       },
       {
         q: "Peut-on refaire un seul pan de toit ?",
@@ -116,7 +116,7 @@ export const SERVICES = [
       "Une tache au plafond n'est pas toujours sous la tuile cassée, car l'eau chemine. On trouve l'origine de la fuite avant de réparer, pour ne pas payer deux fois.",
     sections: [
       {
-        h2: "Les causes de fuite les plus fréquentes",
+        h2: "D'où vient une fuite de toiture ?",
         liste: [
           "Tuile cassée, glissée ou soulevée par le vent",
           "Solin fissuré au pied d'une cheminée ou d'un mur",
@@ -127,14 +127,14 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Pourquoi la tache n'est pas sous le trou",
+        h2: "Pourquoi la tache n'est-elle pas sous le trou ?",
         p: [
           "L'eau qui passe sous une tuile tombe rarement à la verticale. Elle suit la pente sur l'écran sous-toiture, glisse le long d'un chevron ou d'une gaine électrique, puis s'arrête sur un point bas du plafond. Une auréole dans l'angle d'une chambre peut ainsi venir d'un solin situé deux mètres plus haut. Changer la tuile juste au-dessus de la tache, sans chercher plus loin, ne règle souvent rien.",
           "Sur les maisons anciennes sans écran, l'eau imbibe d'abord le mortier, la volige ou les canisses avant d'apparaître. La trace visible peut donc dater d'une pluie précédente, ce qui brouille encore les pistes.",
         ],
       },
       {
-        h2: "Notre méthode",
+        h2: "Comment trouve-t-on l'origine d'une fuite ?",
         p: [
           "On inspecte d'abord les combles pour repérer les traces d'eau, puis la couverture depuis l'extérieur. Au besoin, on arrose la zone suspecte pour reproduire la fuite. Vous recevez un compte rendu avec photos et un prix avant toute réparation.",
           "Si la pluie menace, on met d'abord la toiture hors d'eau par un [bâchage provisoire](/services/bachage-urgence), puis on revient faire la réparation définitive.",
@@ -148,7 +148,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Réparations courantes",
+        h2: "Quelles réparations après une fuite ?",
         liste: [
           "Remplacement de tuiles et révision d'un pan",
           "Réfection de solins et d'abergements",
@@ -212,7 +212,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Comment on procède",
+        h2: "Comment se passe un démoussage de toiture ?",
         p: [
           "La haute pression décape la surface des tuiles, ouvre leurs pores et pousse de l'eau sous la couverture. Elle donne un toit propre le jour même et des tuiles plus fragiles pour la suite. On préfère un brossage soigneux, puis un produit qui termine le travail au fil des pluies.",
         ],
@@ -231,7 +231,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "À quelle fréquence ?",
+        h2: "À quelle fréquence démousser sa toiture ?",
         p: [
           "Selon l'exposition, un traitement tous les quatre à six ans suffit le plus souvent. On vous dit honnêtement s'il est utile ou s'il peut attendre.",
           "La saison compte aussi. Un produit posé juste avant une grosse averse part dans les descentes sans avoir agi, et la forte chaleur d'été le fait sécher trop vite. On évite donc les semaines d'épisodes méditerranéens et le plein été. Notre article sur la [meilleure saison pour démousser](/conseils/demoussage-toiture-saison) détaille ces repères.",
@@ -277,7 +277,7 @@ export const SERVICES = [
       "Gouttières, descentes, noues et solins conduisent l'eau de pluie loin de vos murs. Quand la zinguerie fatigue, ce sont les façades, les génoises et les fondations qui prennent l'eau.",
     sections: [
       {
-        h2: "Nos travaux de zinguerie",
+        h2: "Que comprennent nos travaux de zinguerie ?",
         liste: [
           "Gouttières pendantes en zinc, aluminium ou PVC",
           "Descentes d'eaux pluviales, coudes et dauphins",
@@ -288,7 +288,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Les signes qui doivent alerter",
+        h2: "Quels signes doivent alerter sur une gouttière ?",
         p: [
           "Une gouttière qui déborde mouille la génoise, puis le haut de la façade. L'enduit cloque, se décolle, et l'humidité finit par gagner les murs intérieurs. Si une tache est déjà apparue au plafond, une [recherche de fuite](/services/recherche-de-fuite) permet de savoir si la zinguerie est en cause ou si l'eau passe par la couverture.",
           "Après un coup de vent, un crochet tordu ou une descente déboîtée se repèrent souvent depuis le sol. Notre guide sur l'[état du toit après la tramontane](/conseils/toiture-apres-tramontane) liste les points à regarder.",
@@ -355,7 +355,7 @@ export const SERVICES = [
       "La charpente porte toute la couverture. Chevron fendu, panne affaissée ou bois attaqué, on la contrôle et on la répare avant de reposer les tuiles.",
     sections: [
       {
-        h2: "Ce qu'on vérifie",
+        h2: "Que vérifie-t-on sur une charpente ?",
         liste: [
           "Les chevrons, les pannes et la panne faîtière",
           "Les fermes, avec leurs arbalétriers, entrait et poinçon",
@@ -380,7 +380,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Nos interventions",
+        h2: "Quelles interventions sur la charpente ?",
         liste: [
           "Remplacement ou doublage de chevrons",
           "Renforcement de pannes affaissées",
@@ -398,7 +398,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Réparer, renforcer ou remplacer",
+        h2: "Faut-il réparer, renforcer ou remplacer la charpente ?",
         p: [
           "Un chevron fendu se double, une panne qui fléchit se soulage par une jambe de force, un bois attaqué en surface se traite. Le remplacement complet n'a de sens que si les pièces maîtresses sont atteintes en profondeur. On sonde le bois, on mesure la déformation et on vous montre les photos avant de proposer une solution. Notre guide pour choisir entre [refaire ou réparer une toiture](/conseils/refaire-ou-reparer-toiture) aborde aussi cette question.",
           "Une fois la structure saine et sèche, c'est le bon moment pour penser à l'[isolation de la toiture](/services/isolation-toiture), sans risque d'enfermer un bois humide.",
@@ -441,7 +441,7 @@ export const SERVICES = [
     devis: "Remplacement de tuiles",
     sections: [
       {
-        h2: "Pourquoi une tuile casse",
+        h2: "Pourquoi une tuile casse-t-elle ?",
         p: [
           "Sur nos toits, la casse vient rarement de l'âge seul. Un coup de tramontane soulève une tuile mal tenue, qui retombe et se fend. Une branche de pin tombe sur le versant. Un antenniste ou un voisin pressé marche au mauvais endroit. Avec les années, le soleil et le sel du littoral rendent aussi la terre cuite plus cassante.",
           "Le danger est discret. Une tuile fêlée reste en place et rien ne se voit depuis la rue. L'eau passe pourtant à chaque averse, mouille les liteaux, puis finit par tacher un plafond plusieurs mètres plus bas. Si une trace est déjà apparente, une [recherche de fuite](/services/recherche-de-fuite) permet de confirmer que la tuile est bien en cause.",
@@ -461,7 +461,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Comment se passe l'intervention",
+        h2: "Comment se passe le remplacement de tuiles ?",
         liste: [
           "Accès sécurisé au toit, avec échafaudage ou nacelle si la hauteur l'impose",
           "Dépose des tuiles cassées sans abîmer les voisines",
@@ -538,7 +538,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Faîtage scellé ou faîtage à sec",
+        h2: "Faîtage scellé ou à sec, lequel choisir ?",
         p: [
           "Sur les maisons anciennes à tuiles canal, le faîtage traditionnel est scellé au mortier de chaux, d'une teinte proche des enduits de la région. On le refait dans le même esprit, en purgeant l'ancien mortier jusqu'au sain et en reposant les faîtières alignées.",
           "Sur une couverture en tuiles romanes ou mécaniques, on peut aussi poser un faîtage à sec. Les faîtières sont alors vissées sur une lisse de faîtage, avec un closoir ventilé dessous. Cette solution laisse respirer les combles et ne craint pas la fissuration. On vous présente les deux options selon votre toit et l'aspect recherché.",
@@ -598,7 +598,7 @@ export const SERVICES = [
     devis: "Fenêtre de toit",
     sections: [
       {
-        h2: "Remplacer une ancienne fenêtre de toit",
+        h2: "Quand remplacer une fenêtre de toit ?",
         p: [
           "Beaucoup de fenêtres de toit posées il y a vingt ou trente ans arrivent en fin de course. Le vitrage s'opacifie, les joints durcissent, les charnières grippent, surtout près de la mer où le sel attaque les parties métalliques. Le remplacement à dimension identique est la solution la plus simple. La nouvelle fenêtre de toit (type Velux) reprend l'ouverture existante dans la charpente, sans toucher aux chevrons.",
           "On dépose l'ancien châssis, on vérifie l'état du bois autour et de l'écran sous-toiture, puis on pose la fenêtre neuve avec un abergement neuf. Réutiliser l'ancien raccord est une fausse économie, car c'est lui qui assure l'étanchéité.",
@@ -690,7 +690,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Isoler les combles",
+        h2: "Comment isoler les combles ?",
         p: [
           "Quand la couverture est en bon état, on travaille par l'intérieur. Le choix dépend de l'usage de l'espace sous le toit.",
         ],
@@ -755,7 +755,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Les signes d'une étanchéité fatiguée",
+        h2: "Comment savoir si l'étanchéité est fatiguée ?",
         liste: [
           "Flaques qui restent plusieurs jours après la pluie",
           "Cloques, plis ou fissures visibles sur la membrane",
@@ -766,7 +766,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Membrane bitumineuse ou EPDM",
+        h2: "Membrane bitumineuse ou EPDM, laquelle choisir ?",
         p: [
           "La membrane bitumineuse est la solution la plus répandue. Elle se pose en général en deux couches soudées au chalumeau, la seconde étant autoprotégée par des paillettes minérales quand le toit n'est pas recouvert. Elle se répare bien et se raccorde facilement aux anciennes étanchéités du même type.",
           "L'EPDM est une membrane en caoutchouc synthétique, posée le plus souvent en une seule pièce découpée aux dimensions du toit et collée sur son support. Elle supporte bien les rayons du soleil et les dilatations. On la choisit volontiers pour les petites surfaces, les extensions et les toits où l'usage du chalumeau est délicat.",
@@ -781,7 +781,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Réparer ponctuellement ou refaire",
+        h2: "Faut-il réparer ponctuellement ou refaire ?",
         p: [
           "Une fissure localisée ou un relevé décollé se reprennent souvent par une pièce de renfort. Quand les défauts se multiplient ou que l'isolant sous la membrane est gorgé d'eau, une réfection complète est plus sûre. C'est aussi l'occasion d'améliorer l'[isolation de la toiture](/services/isolation-toiture) en posant un isolant neuf sous la nouvelle étanchéité.",
           "Si l'origine d'une tache reste incertaine, on commence par une [recherche de fuite](/services/recherche-de-fuite) avant de proposer quoi que ce soit.",
@@ -865,7 +865,7 @@ export const SERVICES = [
         ],
       },
       {
-        h2: "Comment on pose une bâche",
+        h2: "Comment pose-t-on une bâche sur un toit ?",
         liste: [
           "Mise en sécurité de la zone et dégagement des branches ou débris",
           "Bâche épaisse et résistante aux UV, plus large que la zone ouverte",
@@ -1249,7 +1249,7 @@ export const VILLES = [
       },
       {
         q: "Tous les combien faut-il démousser une toiture près des étangs ?",
-        r: "Cela dépend de l'orientation et de l'ombre portée par les arbres. Dans un environnement humide, un contrôle tous les trois à cinq ans est raisonnable. On démousse quand la mousse commence à soulever les tuiles ou à retenir l'eau, pas par principe.",
+        r: "Dans un environnement humide, un contrôle tous les trois à cinq ans est raisonnable. L'orientation et l'ombre portée par les arbres font la différence. On démousse quand la mousse commence à soulever les tuiles ou à retenir l'eau, pas par principe.",
       },
       {
         q: "Mon solin fuit au pied de la cheminée, est-ce grave ?",
@@ -1314,7 +1314,7 @@ export const FAQ_ACCUEIL = [
   },
   {
     q: "Ma toiture doit-elle être refaite ou simplement réparée ?",
-    r: "Tout dépend de l'état des tuiles, des liteaux et de la charpente. Après un diagnostic sur place, on vous dit franchement si une réparation suffit.",
+    r: "Si les dégâts sont localisés, quelques tuiles, un solin ou un faîtage, une réparation suffit. Si les tuiles sont poreuses sur tout un pan, que les fuites reviennent ou que les liteaux fléchissent, il faut refaire. Après un diagnostic sur place, on vous dit franchement ce qui convient.",
     lien: { href: "/rendez-vous", texte: "Prendre rendez-vous pour un diagnostic" },
   },
   {

@@ -558,6 +558,8 @@ function ldEntreprise() {
     logo: BASE + "/img/logo.png",
     ...(fiable("legal.siret") ? { identifier: { "@type": "PropertyValue", propertyID: "SIRET", value: S.legal.siret.replace(/\s/g, "") } } : {}),
     ...(S.legal.tva ? { vatID: S.legal.tva } : {}),
+    ...(fiable("legal.raisonSociale") ? { legalName: S.legal.raisonSociale } : {}),
+    isicV4: "4391",
     image: BASE + "/og.jpg",
     telephone: fiable("telephone") && tel,
     email: CONTACT_EMAIL,
@@ -590,7 +592,9 @@ function ldEntreprise() {
       ],
     },
   };
-  const sameAs = [...SOCIAUX_ACTIFS.map(([, u]) => u), fiable("liens.pagesJaunes")].filter(Boolean);
+  // Fiche officielle de l'entreprise (répertoire SIRENE, data.gouv.fr) : source tierce qui confirme l'entité.
+  const siren = fiable("legal.siret") && S.legal.siret.replace(/\s/g, "").slice(0, 9);
+  const sameAs = [...SOCIAUX_ACTIFS.map(([, u]) => u), fiable("liens.pagesJaunes"), siren && `https://annuaire-entreprises.data.gouv.fr/entreprise/${siren}`].filter(Boolean);
   if (sameAs.length) o.sameAs = sameAs;
   // Fiche Google : lien vers la carte (hasMap), seulement une fois renseignée.
   if (fiable("liens.googleBusiness")) o.hasMap = S.liens.googleBusiness;
@@ -598,7 +602,7 @@ function ldEntreprise() {
   const g = S.gerant || {};
   if (g.prenom) {
     const nomComplet = String(S.legal?.directeurPublication || "").startsWith(g.prenom) ? S.legal.directeurPublication : g.prenom;
-    o.founder = { "@type": "Person", name: nomComplet, jobTitle: "Couvreur zingueur", ...(g.photo ? { image: BASE + g.photo } : {}) };
+    o.founder = { "@type": "Person", "@id": BASE + "/a-propos#gerant", name: nomComplet, worksFor: { "@id": ENTREPRISE_ID }, jobTitle: "Couvreur zingueur", ...(g.photo ? { image: BASE + g.photo } : {}) };
   }
   // Pas de note moyenne (AggregateRating) ni d'avis balisés : les avis affichés sont recueillis
   // par l'entreprise elle-même, ce que Google n'accepte pas pour les résultats enrichis.
@@ -655,7 +659,8 @@ function ldService(nom, path, zone) {
     "@context": "https://schema.org",
     "@type": "Service",
     name: nom,
-    serviceType: nom,
+    serviceType: zone ? "Travaux de couverture" : nom,
+    ...(zone ? { description: `Réparation, réfection et entretien de toiture, zinguerie et dépannage à ${zone} par ${S.nom}, couvreur basé à ${S.adresse.ville}.` } : {}),
     url: urlPage(path),
     provider: { "@id": ENTREPRISE_ID },
     areaServed: zone ? { "@type": "City", name: zone } : zoneDesservie(),
@@ -1393,7 +1398,7 @@ for (const v of VILLES_PAGES) {
     description: v.description || `Couvreur à ${v.nom} (${v.cp}) pour fuites, tuiles cassées, réfection, démoussage et gouttières. Artisan de Frontignan, devis gratuit.`,
     jsonld: [
       ldEntreprise(),
-      { ...ldService(`Couvreur à ${v.nom}`, v.path, v.nom), areaServed: { "@type": "City", name: v.nom, ...(v.cp ? { address: { "@type": "PostalAddress", postalCode: v.cp, addressLocality: v.nom, addressCountry: "FR" } } : {}), ...(v.lat && v.lng ? { geo: { "@type": "GeoCoordinates", latitude: v.lat, longitude: v.lng } } : {}) } },
+      { ...ldService(`Couverture et réparation de toiture à ${v.nom}`, v.path, v.nom), areaServed: { "@type": "City", name: v.nom, ...(v.cp ? { address: { "@type": "PostalAddress", postalCode: v.cp, addressLocality: v.nom, addressCountry: "FR" } } : {}), ...(v.lat && v.lng ? { geo: { "@type": "GeoCoordinates", latitude: v.lat, longitude: v.lng } } : {}) } },
       ar.ld,
       ldFaq(v.faq),
       ...ldImages(photosV, v.nom),
@@ -1796,7 +1801,7 @@ ${bandeauCta()}` +
     path: "/a-propos",
     title: "À propos de {NOM}, couvreur à Frontignan",
     description: "{NOM}, couvreur zingueur installé à Frontignan. Nos engagements, notre façon de travailler et notre zone d'intervention dans l'Hérault.",
-    jsonld: [ldEntreprise(), ar.ld],
+    jsonld: [ldEntreprise(), ar.ld, { "@context": "https://schema.org", "@type": "AboutPage", url: urlPage("/a-propos"), mainEntity: { "@id": ENTREPRISE_ID } }],
   };
   const html =
     head(p) +
@@ -2377,7 +2382,70 @@ ${pages
 </urlset>
 `
 );
-fs.writeFileSync(path.join(RACINE, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${BASE}/sitemap.xml\n`);
+// robots.txt : tout le monde est admis, y compris les robots des moteurs à IA (recherche et
+// réponses en direct), nommés explicitement. Un robot qui a son propre groupe ignore le groupe « * » :
+// chaque groupe répète donc l'interdiction de /api/.
+const ROBOTS_NOMMES = [
+  "Googlebot", "Bingbot", "Applebot", "DuckDuckBot",
+  "OAI-SearchBot", "ChatGPT-User", "GPTBot",
+  "Claude-SearchBot", "Claude-User", "ClaudeBot",
+  "PerplexityBot", "Perplexity-User",
+  "Google-Extended", "Applebot-Extended", "MistralAI-User", "CCBot",
+];
+fs.writeFileSync(
+  path.join(RACINE, "robots.txt"),
+  ["*", ...ROBOTS_NOMMES].map((ua) => `User-agent: ${ua}\nAllow: /\nDisallow: /api/\n`).join("\n") + `\nSitemap: ${BASE}/sitemap.xml\n`
+);
+
+// llms.txt : résumé de l'entreprise et plan du site en Markdown, pour les moteurs de réponse à IA.
+// Tout vient de config.js et des contenus du site : aucune information inventée.
+{
+  const desc = (p, repli) => (META[p]?.d || repli || "").replace(/\s*Devis gratuit[^.]*\.?\s*$/i, "");
+  const lien = (nom, p, d) => `- [${nom}](${urlPage(p)})${d ? `: ${d}` : ""}`;
+  const a = S.adresse;
+  const faits = [
+    `- Activité : ${S.activite}${S.legal?.ape ? ` (code APE ${S.legal.ape})` : ""}`,
+    fiable("legal.raisonSociale") && `- Entreprise : ${S.legal.raisonSociale}${fiable("legal.siret") ? `, SIRET ${S.legal.siret}` : ""}`,
+    `- Adresse : ${[fiable("adresse.rue"), `${a.codePostal} ${a.ville}`].filter(Boolean).join(", ")} (Hérault, ${a.region})`,
+    fiable("telephone") && `- Téléphone : ${TEL_NATIONAL}`,
+    `- E-mail : ${CONTACT_EMAIL}`,
+    fiable("horaires.texte") && `- Horaires : ${S.horaires.texte}. ${S.horaires.urgences}.`,
+    `- Zone : Frontignan et le bassin de Thau au quotidien, le reste de l'Hérault sur rendez-vous`,
+    `- Devis : gratuit`,
+    fiable("liens.googleBusiness") && `- Fiche Google : ${S.liens.googleBusiness}`,
+  ].filter(Boolean);
+  const md = `# ${S.nom}
+
+> ${S.nom} est un couvreur zingueur installé à ${a.ville} (Hérault). Réparation et réfection de toiture, recherche de fuite, démoussage, zinguerie, charpente, étanchéité et dépannage d'urgence, de Sète à Montpellier, Béziers et Agde.
+
+${faits.join("\n")}
+
+## Services
+
+${lien("Dépannage de toiture", "/depannage-toiture", desc("/depannage-toiture", RESUMES.depannage))}
+${SERVICES_PAGES.map((x) => lien(x.nom, x.path, desc(x.path, x.description))).join("\n")}
+
+## Zone d'intervention
+
+${lien("Zone d'intervention", "/zone-intervention", desc("/zone-intervention"))}
+${SECTEURS_PAGES.map((x) => lien(x.nom, x.path)).join("\n")}
+${VILLES_PAGES.map((v) => lien(`Couvreur à ${v.nom}`, v.path)).join("\n")}
+
+## Conseils
+
+${ARTICLES_PAGES.map((x) => lien(x.titre, x.path, x.description)).join("\n")}
+
+## L'entreprise
+
+${lien("Réalisations", "/realisations", desc("/realisations"))}
+${lien("À propos", "/a-propos", desc("/a-propos"))}
+${lien("Avis clients", "/avis", desc("/avis"))}
+${lien("Contact", "/contact", desc("/contact"))}
+${lien("Demande de devis", "/devis-toiture", desc("/devis-toiture"))}
+${lien("Mentions légales", "/mentions-legales")}
+`;
+  fs.writeFileSync(path.join(RACINE, "llms.txt"), md.replace(/\n{3,}/g, "\n\n"));
+}
 
 /* --- Images de partage --- */
 

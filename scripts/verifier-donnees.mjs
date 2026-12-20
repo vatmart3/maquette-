@@ -8,7 +8,7 @@
  *  - l'accueil n'a pas l'entreprise (#entreprise) et le site (#site) ; une page déclare une note
  *    moyenne ou des avis (aggregateRating, Review) ;
  *  - une page service n'a pas de Service relié à l'entreprise ; une page commune n'a pas de Service
- *    « Couvreur à {Commune} » ; un conseil n'a pas d'Article daté ;
+ *    « Couverture et réparation de toiture à {Commune} » ; un conseil n'a pas d'Article daté ;
  *  - une page commune indique une autre commune (ou Frontignan) dans geo.placename ;
  *  - une image a un alt vide sans être décorative (aria-hidden ou role="presentation") ;
  *  - le téléphone apparaît dans un autre format que celui de config.js.
@@ -111,7 +111,7 @@ for (const f of pages) {
   if (chemin.startsWith("/couvreur/")) {
     const h1 = dec((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || "").replace(/<[^>]+>/g, "").trim();
     const commune = h1.replace(/^Couvreur à\s+/, "");
-    if (!types("Service").some((o) => o.name === `Couvreur à ${commune}` && o.areaServed?.name === commune)) err(rel, `Service « Couvreur à ${commune} » absent`);
+    if (!types("Service").some((o) => o.name === `Couverture et réparation de toiture à ${commune}` && o.areaServed?.name === commune)) err(rel, `Service « Couverture et réparation de toiture à ${commune} » absent`);
     const lieu = dec((html.match(/<meta name="geo.placename" content="([^"]*)"/) || [])[1] || "");
     if (lieu !== commune) err(rel, `geo.placename = « ${lieu} » au lieu de « ${commune} »`);
   }
