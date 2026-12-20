@@ -34,13 +34,13 @@ window.SITE = {
 
   // Horaires réels. « urgences » : pas de 24 h/24 tant que l'entreprise ne décroche pas la nuit.
   horaires: {
-    texte: "Du lundi au vendredi de 8 h à 18 h, le samedi de 8 h à 12 h",
+    texte: "Ouvert 7 j/7, de 7 h 30 à 22 h 30",
     urgences: "Intervention rapide en cas d'urgence",
     plages: [
-      { jours: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], ouverture: "08:00", fermeture: "18:00" },
-      { jours: ["Saturday"], ouverture: "08:00", fermeture: "12:00" },
+      { jours: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], ouverture: "07:30", fermeture: "22:30" },
     ],
   },
+
 
   // Le gérant. Bio et photo restent vides tant qu'il ne les a pas fournies (rien n'est inventé) :
   // les blocs correspondants de la page À propos n'apparaissent qu'une fois remplis.

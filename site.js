@@ -275,7 +275,6 @@
     if (el.name === "code_postal" && !/^\d{5}$/.test(v)) return "Le code postal doit compter 5 chiffres.";
     if (el.hasAttribute("data-date-rdv")) {
       if (v < aujourdhuiIso) return "Choisissez une date à venir.";
-      if (new Date(v + "T12:00:00").getDay() === 0) return "Nous ne travaillons pas le dimanche, choisissez un autre jour.";
     }
     return "";
   }

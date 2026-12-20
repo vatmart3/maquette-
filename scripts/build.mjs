@@ -823,9 +823,9 @@ function formRdv() {
             ${choix({ legende: "Motif", name: "motif", type: "radio", options: ["Diagnostic toiture gratuit", "Visite pour un devis", "Contrôle après intempéries", "Autre"], requis: true, message: "Choisissez un motif.", colonnes: "2" })}
           `)}
           ${bloc("02", "Date et créneau", `
-            ${champ({ label: "Date souhaitée", name: "date", type: "date", requis: true, message: "Choisissez une date du lundi au samedi.", attrs: "data-date-rdv" })}
+            ${champ({ label: "Date souhaitée", name: "date", type: "date", requis: true, message: "Choisissez une date.", attrs: "data-date-rdv" })}
             ${champ({ label: "Autre date possible", name: "date_2", type: "date", attrs: "data-date-rdv" })}
-            ${choix({ legende: "Créneau", name: "creneau", type: "radio", options: ["Matin (8 h – 12 h)", "Après-midi (14 h – 19 h)"], requis: true, message: "Choisissez un créneau." })}
+            ${choix({ legende: "Créneau", name: "creneau", type: "radio", options: ["Matin (7 h 30 – 12 h)", "Après-midi (12 h – 18 h)", "Soirée (18 h – 22 h 30)"], requis: true, message: "Choisissez un créneau." })}
           `)}
           ${bloc("03", "Lieu et coordonnées", `
             ${champ({ label: "Adresse", name: "adresse", attrs: 'autocomplete="street-address"', large: true })}
